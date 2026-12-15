@@ -16,8 +16,24 @@ jobs:
   verify:
     uses: ./.github/workflows/verify.yml
 
-  deploy:
+  build:
     needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Package browser app
+        run: ./scripts/package_pages.sh _site
+
+      # Upload in its own job so the artifact is finalized before deploy-pages
+      # lists artifacts. Uploading and deploying in the same job races the
+      # artifact listing API (actions/deploy-pages#451).
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -27,16 +43,7 @@ jobs:
       pages: write
       id-token: write
     steps:
-      - uses: actions/checkout@v7
-
       - uses: actions/configure-pages@v6
-
-      - name: Package browser app
-        run: ./scripts/package_pages.sh _site
-
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: _site
 
       - name: Deploy
         id: deployment
