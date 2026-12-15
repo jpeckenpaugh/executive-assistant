@@ -2,7 +2,7 @@
 7.1 Concept / Seed (Human Role)
 Purpose: Shape the product without constraining its development. A human role, not an agent dispatch.
 Inputs: Human idea / discussion; optional concept-examples to copy and customize.
-Outputs: concept.md — a concise seed in the concept-examples template shape: product identity, default baseline stack (Web App / Bootstrap / FastAPI+SQLite), app-appropriate basic seed data, and major capabilities. Skipped when the file already exists; otherwise produced via a brainstorming session with the human. The human owns and may edit the file directly.
+Outputs: docs/concept.md — a concise seed in the concept-examples template shape: product identity, default baseline stack (Web App / Bootstrap / FastAPI+SQLite), app-appropriate basic seed data, and major capabilities. Skipped when the file already exists; otherwise produced via a brainstorming session with the human. The human owns and may edit the file directly.
 Boundaries: No data model — no entities, fields, status lists, API routes, packages, schemas, or role mechanics. Default stack is a starting template the human may substitute; it is not a mandate.
 7.2 Feature Decomposition
 Purpose: Break the approved concept into manageable product capabilities.
@@ -17,7 +17,7 @@ Boundaries: No filenames, Python classes, SQL queries, or implementation code.
 7.4 System Engineer
 Purpose: Define a reproducible development/runtime environment.
 Inputs: Approved feature briefs; selected technical stack.
-Outputs: requirements.txt; Python/runtime assumptions; install.sh; run.sh; environment notes.
+Outputs: requirements/requirements.txt; Python/runtime assumptions; install.sh; run.sh; environment notes.
 Boundaries: Owns setup and environment. Does not define product behavior or implement application features.
 7.5 Architect
 Purpose: Translate product requirements into a technical specification: the shape of the code without the code itself.

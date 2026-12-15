@@ -12,7 +12,7 @@ RUN groupadd --system --gid 10001 app \
     && mkdir -p /data \
     && chown app:app /data
 
-COPY requirements.lock ./
+COPY requirements/requirements.lock ./requirements.lock
 RUN python -m pip install --no-cache-dir --require-hashes -r requirements.lock
 
 COPY backend ./backend

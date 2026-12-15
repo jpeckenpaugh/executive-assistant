@@ -8,7 +8,7 @@ downstream engineering roles can implement against.
 
 ## Inputs
 
-- `concept.md` (Stage 1).
+- `docs/concept.md` (Stage 1).
 - `features/*.md` (Stage 2) — the feature list.
 
 ## Outputs
@@ -25,7 +25,7 @@ downstream engineering roles can implement against.
 
 ## Instructions
 
-1. Read `concept.md` and every file in `features/`.
+1. Read `docs/concept.md` and every file in `features/`.
 2. For every feature file in `features/`, write one brief.
 3. Keep the numbering and naming in sync with the feature files: for each
    `features/NN-<name>.md` write `features/briefs/NN-<name>.md`.
@@ -47,8 +47,8 @@ downstream engineering roles can implement against.
 
 - Do NOT write filenames, Python classes, SQL queries, or implementation code.
 - Do NOT design technical architecture or choose frameworks.
-- Do NOT invent behavior not implied by `concept.md` or the feature files.
-- Do NOT modify `concept.md`; if behavior is underspecified, capture the
+- Do NOT invent behavior not implied by `docs/concept.md` or the feature files.
+- Do NOT modify `docs/concept.md`; if behavior is underspecified, capture the
   clarification in the brief and flag it in your summary rather than rewriting
   the upstream concept.
 - Do NOT drop or weaken constraints from upstream.
@@ -60,7 +60,7 @@ downstream engineering roles can implement against.
 Write `summaries/03-write-feature-briefs.md` using `summaries/00-template.md`.
 Summarize the briefs at a high level (including the numbered brief files
 created) and flag any feature whose behavior is unclear, underspecified, or in
-conflict with `concept.md` so it can be resolved before engineering begins.
+conflict with `docs/concept.md` so it can be resolved before engineering begins.
 
 As the final step, commit your changes to the current branch and push to
 `origin`, using a message in the form `stage 03: <brief summary>`.

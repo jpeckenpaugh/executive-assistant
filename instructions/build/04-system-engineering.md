@@ -14,12 +14,12 @@ behavior or implement application features.
 
 ## Outputs
 
-- `requirements.txt` — the dependency manifest.
+- `requirements/requirements.txt` — the dependency manifest.
 - `install.sh` — environment setup script.
 - `run.sh` — run/start script.
 - `.gitignore` — files/directories to exclude from version control (e.g.,
   virtual environments, caches, local databases, `.DS_Store`).
-- `environment-notes.md` — environment notes (runtime assumptions, caveats).
+- `docs/environment-notes.md` — environment notes (runtime assumptions, caveats).
   All five live at the repository root.
 
 ## Instructions
@@ -27,9 +27,9 @@ behavior or implement application features.
 1. Read `features/briefs/*.md` and the selected technical stack.
 2. Decide on a reproducible environment: language version, runtime, and
    dependencies needed to support the stack.
-3. Create `requirements.txt` pinning the necessary dependencies.
+3. Create `requirements/requirements.txt` pinning the necessary dependencies.
 4. Record the Python/runtime assumptions (version, toolchain, OS notes) in
-   `environment-notes.md`.
+   `docs/environment-notes.md`.
 5. Create `install.sh` that provisions the environment from scratch and
    installs the dependencies.
 6. Create `run.sh` that starts the application using the provisioned
@@ -37,7 +37,7 @@ behavior or implement application features.
 7. Create `.gitignore` listing files/directories that should not be committed
    to version control (e.g., virtual environments, caches, local databases,
    OS artifacts like `.DS_Store`).
-8. Write concise `environment-notes.md` documenting prerequisites, assumptions,
+8. Write concise `docs/environment-notes.md` documenting prerequisites, assumptions,
    and any caveats.
 9. Write your summary file (see below).
 

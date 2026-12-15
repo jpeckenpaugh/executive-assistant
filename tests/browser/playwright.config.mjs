@@ -31,7 +31,7 @@ export default defineConfig({
   webServer: {
     command: `bash scripts/package_pages.sh ${siteDir} && node tests/browser/static-server.mjs ${siteDir} ${port}`,
     cwd: rootDir,
-    url: `${baseURL}/workspace.html`,
+    url: `${baseURL}/workspace/`,
     reuseExistingServer: !process.env.CI,
     timeout: 30_000
   }

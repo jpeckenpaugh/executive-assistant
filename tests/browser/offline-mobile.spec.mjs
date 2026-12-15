@@ -15,12 +15,12 @@ test('welcome page stays usable with blocked idx.js and launches the workspace',
   await expect(page.locator('#welcome h1')).toBeVisible();
   const cta = page.locator('a.cta');
   await expect(cta).toBeVisible();
-  await expect(cta).toHaveAttribute('href', './workspace.html');
+  await expect(cta).toHaveAttribute('href', './workspace/');
   await expect(cta).toContainText('Open the browser workspace');
   expect(failedRequests.length).toBeGreaterThanOrEqual(1);
 
   await cta.click();
-  await expect(page).toHaveURL(/\/workspace\.html/);
+  await expect(page).toHaveURL(/\/workspace\/(?:#.*)?$/);
   await waitForHeading(page, 'Daily dashboard');
   await expect(page.locator('#nav .nav-link')).toHaveCount(9);
 });

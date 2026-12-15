@@ -13,7 +13,7 @@ browser workspace with SQLite in WebAssembly or run the FastAPI app locally.
 
 | | Hosted browser demo | Local FastAPI app |
 |---|---|---|
-| Entry point | [ea.livive.net](https://ea.livive.net/) → welcome page → **Open the browser workspace** (`workspace.html`) | `bash install.sh` then `bash run.sh` |
+| Entry point | [ea.livive.net](https://ea.livive.net/) → welcome page → **Open the browser workspace** (`/workspace/`) | `bash install.sh` then `bash run.sh` |
 | Backend | Static HTML/JS, SQLite compiled to WebAssembly in a Web Worker, workspace persisted in the browser's Origin Private File System (OPFS) | FastAPI, SQLAlchemy, Jinja2, SQLite (`assistant.db`) |
 | Best for | Trying the workspace with no install, no account and no API key | Running a private local server on your machine |
 | Docs | [poc-browser/README.md](poc-browser/README.md) | [docs/architecture.md](docs/architecture.md) |
@@ -54,11 +54,11 @@ bash run.sh
 
 Open `http://localhost:8000`. `install.sh` creates a project-local `.venv` and
 installs the hash-pinned runtime and test dependencies from
-`requirements.lock` (regenerate/drift-check with `docs/setup.md`). `run.sh`
+`requirements/requirements.lock` (regenerate/drift-check with `docs/setup.md`). `run.sh`
 starts `backend.main:app` with Uvicorn reload enabled for development and loads
 optional local overrides from `.env` (see [docs/config.md](docs/config.md)).
 
-A Docker path is also available: `docker compose up -d --build` serves the app
+A Docker path is also available: `docker compose -f deploy/docker-compose.yml up -d --build` serves the app
 on loopback with a persistent `/data` volume; see [docs/setup.md](docs/setup.md)
 for build, persistence proof, lock drift, and teardown commands. For the data
 model and route contracts see
@@ -95,7 +95,7 @@ see [poc-browser/README.md](poc-browser/README.md). Try the
 |---|---|---|
 | Backend (pytest, Python 3.12) | `.venv/bin/python -m pytest tests/backend -q` | FastAPI routes and shared rules with isolated temp databases: seeding, sample reset, recurrence, overlap warnings, reminder detail visibility, 422 handling, contact guards, atomic inbox processing |
 | Node unit suites | `node poc-browser/tests/run.mjs` | AI provider/config/schema/security behavior with deterministic mocked responses, plus the pure planner (worked example, priority regression, DST, missing durations, full day) |
-| Browser (Playwright, Chromium) | `npx playwright test --config tests/browser/playwright.config.mjs` | Packaged `_site` artifact served on loopback: first launch/reload, reset, recurrence/overlap, reminders, export/import, AI preview cancel/confirm/double-confirm, provider failure, planner UI, INDEX-blocked welcome page, mobile viewport |
+| Browser (Playwright, Chromium) | `npm ci --prefix tests/browser && tests/browser/node_modules/.bin/playwright test --config tests/browser/playwright.config.mjs` | Packaged `_site` artifact served on loopback: first launch/reload, reset, recurrence/overlap, reminders, export/import, AI preview cancel/confirm/double-confirm, provider failure, planner UI, INDEX-blocked welcome page, mobile viewport |
 | Offline evaluation | `node evaluation/run.mjs` (add `--strict` to fail on gaps) | 46-case synthetic set with explicit metrics, persistent/priority-only baseline comparison and unmeasured live-model metrics kept separate |
 
 CI workflows (`.github/workflows/verify.yml`, `ci.yml`) run lock drift, backend
@@ -132,10 +132,10 @@ evaluation/                versioned synthetic evaluation set and offline runner
 docs/                      architecture, setup, config, verification, tutorial,
                            evaluation, evidence, discovery/index notes
 demos/                     screenshots and demo recording
-requirements.txt           exact direct Python pins
-requirements-dev.txt       test pins and lock tool pin
-requirements.lock          hash-pinned universal runtime + test lock
-Dockerfile / compose       non-root container on loopback with persistent volume
+requirements/requirements.txt           exact direct Python pins
+requirements/requirements-dev.txt       test pins and lock tool pin
+requirements/requirements.lock          hash-pinned universal runtime + test lock
+deploy/Dockerfile / compose       non-root container on loopback with persistent volume
 install.sh / run.sh        environment and startup scripts
 ```
 

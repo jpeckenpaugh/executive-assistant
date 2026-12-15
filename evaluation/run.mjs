@@ -527,7 +527,7 @@ function renderMarkdown(report) {
   lines.push(`- Deterministic planner scheduling agreement: **${ps.numerator}/${ps.denominator}** planner cases.`);
   lines.push(`- Priority-only baseline scheduling agreement: **${bs.numerator}/${bs.denominator}** identical inputs.`);
   lines.push(`- Baseline regression failures (expected): ${bs.failedCaseIds.length ? bs.failedCaseIds.join(', ') : 'none'}.`);
-  lines.push('- Baseline code lives only in `evaluation/baseline.mjs`; it sorts by priority then input order and ignores overdue status and deadlines. The regression case `P02-overdue-low-beats-future-high` reproduces the gap required by advice.md.');
+  lines.push('- Baseline code lives only in `evaluation/baseline.mjs`; it sorts by priority then input order and ignores overdue status and deadlines. The regression case `P02-overdue-low-beats-future-high` reproduces the gap required by docs/advice.md.');
   lines.push('');
   lines.push('## Dataset coverage by category');
   lines.push('');

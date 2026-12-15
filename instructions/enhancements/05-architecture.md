@@ -16,7 +16,7 @@ needed for the enhancements, without rewriting the existing spec.
 - `enhancements/scope.md` (Stage 1).
 - `features/briefs/*.md` (Stage 3).
 - Existing `docs/architecture.md` (the v0.1 technical specification).
-- Environment definition: `requirements.txt`, `environment-notes.md` (Stage 4).
+- Environment definition: `requirements/requirements.txt`, `docs/environment-notes.md` (Stage 4).
 
 ## Outputs
 

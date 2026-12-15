@@ -10,7 +10,7 @@ report. It does not fix, redesign, or extend anything.
 ## Inputs
 
 - The enhanced application (the `backend/` and `frontend/` folders).
-- Environment scripts: `install.sh`, `run.sh`, `requirements.txt` (Stage 4).
+- Environment scripts: `install.sh`, `run.sh`, `requirements/requirements.txt` (Stage 4).
 - Approved specifications: `enhancements/scope.md`, `features/briefs/*.md`,
   `docs/architecture.md` (including the enhancement section) — used to derive
   the verification checklist.

@@ -12,8 +12,8 @@ application logic to add the enhancement behavior — it does not recreate them.
 - `features/briefs/*.md` (Stage 3).
 - `docs/architecture.md` (Stage 5) — including the added enhancement section.
 - Existing backend code under `backend/`.
-- Environment definition: `requirements.txt`, `install.sh`, `run.sh`,
-  `environment-notes.md` (Stage 4).
+- Environment definition: `requirements/requirements.txt`, `install.sh`, `run.sh`,
+  `docs/environment-notes.md` (Stage 4).
 
 ## Outputs
 
@@ -34,7 +34,7 @@ application logic to add the enhancement behavior — it does not recreate them.
 5. Implement or modify the API endpoints defined in the API contract changes.
 6. Implement the backend application logic that supports the new features.
 7. Do not regress existing (v0.1) endpoints or behavior that are out of scope.
-8. Adhere to the environment set up in Stage 4 (`requirements.txt`,
+8. Adhere to the environment set up in Stage 4 (`requirements/requirements.txt`,
    `install.sh`, `run.sh`).
 9. Ensure the backend behaves per the feature briefs and matches the
    frontend-facing API contract.

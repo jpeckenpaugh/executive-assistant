@@ -7,9 +7,9 @@ or workspace records are included.
 
 - Default branch: `main`
 - HEAD: `3f404bfac2312f4431f981466dfd2ec2430bb7b3`
-- Working tree: clean apart from untracked `advice.md` (`?? advice.md`); no
+- Working tree: clean apart from untracked `docs/advice.md` (`?? docs/advice.md`); no
   modified tracked files at baseline.
-- Atlas-scored revision: the handoff baseline below was supplied in `advice.md`;
+- Atlas-scored revision: the handoff baseline below was supplied in `docs/advice.md`;
   an exact Atlas-scored SHA was not included in the supplied notes. The baseline
   is compared against the current default-branch HEAD above; no difference is
   asserted beyond that.
@@ -58,27 +58,25 @@ Checked on 2026-12-15 with `curl -L`:
 - `https://idx.getops.net/idx.js?v=79` → HTTP 200 (`application/javascript`).
 
 The live site is owned by deployment; this sprint's `index.html` is the welcome
-page and `workspace.html` is the workspace app, so the production URL updates
+page and `workspace/index.html` is the workspace app, so the production URL updates
 only after the updated packaging is deployed by the workflow owner.
 
-## Pending GitHub About settings (admin step)
+## GitHub About settings
 
-Repository About settings are separate from README edits and were not changed
-here. Suggested exact values:
+Applied 2026-12-15 with `gh repo edit jpeckenpaugh/executive-assistant`:
 
 - **Description:**
   `Local-first personal assistant for tasks, meetings and follow-ups. Try the browser workspace with SQLite in WebAssembly or run the FastAPI app locally.`
-- **Homepage:** `https://ea.livive.net/` (after verifying the deployed production
-  URL serves the new welcome page and workspace link)
-- **Topics:** `personal-assistant`, `local-first`, `fastapi`, `sqlite`,
+- **Homepage / project link:** `https://ea.livive.net/`
+- **Topics (still optional/pending):** `personal-assistant`, `local-first`, `fastapi`, `sqlite`,
   `webassembly`, `opfs`. Add AI-specific topics only for shipped features.
 
 ## Verification status for this workstream
 
 - `poc-browser/index.html` is the isolated welcome page with the shared INDEX
-  loader and a launch link to `poc-browser/workspace.html`.
-- `poc-browser/workspace.html` preserves the former workspace app markup/scripts
+  loader and a launch link to `poc-browser/workspace/index.html`.
+- `poc-browser/workspace/index.html` preserves the former workspace app markup/scripts
   and does not include the INDEX script.
 - Both pages are verified locally via `python3 poc-browser/serve.py` (HTTP 200
-  for `/` and `/workspace.html`). No CI run or production deployment is claimed
+  for `/` and `/workspace/`). No CI run or production deployment is claimed
   from this subagent.

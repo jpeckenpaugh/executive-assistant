@@ -8,7 +8,7 @@ retroactively repair or redefine upstream work.
 
 ## Inputs
 
-- `concept.md` (Stage 1).
+- `docs/concept.md` (Stage 1).
 - `features/briefs/*.md` (Stage 3).
 - Implementation (`backend/` and `frontend/`, Stages 6 and 7).
 - `docs/verification-report.md` (Stage 8).
@@ -20,7 +20,7 @@ retroactively repair or redefine upstream work.
 
 ## Instructions
 
-1. Read `concept.md`, `features/briefs/*.md`, the implementation, the
+1. Read `docs/concept.md`, `features/briefs/*.md`, the implementation, the
    `docs/verification-report.md`, and the prior stage summaries.
 2. Write `README.md` describing what the project is and how to set it up and
    run it (referencing `install.sh` and `run.sh`).

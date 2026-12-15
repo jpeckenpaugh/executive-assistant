@@ -10,7 +10,7 @@ From the repository root:
 python3 poc-browser/serve.py --port 8012
 ```
 
-Open <http://127.0.0.1:8012/> in a current Chromium-based browser. That page is an isolated welcome page. Choose **Open the browser workspace →** to open `/workspace.html`.
+Open <http://127.0.0.1:8012/> in a current Chromium-based browser. That page is an isolated welcome page. Choose **Open the browser workspace →** to open `/workspace/`.
 
 - The first launch seeds sample records and stores them in this browser's OPFS (SQLite-in-WebAssembly). Nothing is sent to the FastAPI server; the two apps use separate databases.
 - The welcome page stays usable if the remote INDEX script is blocked. Never put real records, prompts, or API keys in the welcome page; the workspace is a separate page.
@@ -106,7 +106,7 @@ Do not use `OLLAMA_ORIGINS=*` and do not bind Ollama to a public interface. Keep
 
 ### Configure and test
 
-1. Launch the local workspace as above: `python3 poc-browser/serve.py --port 8012`, then open <http://127.0.0.1:8012/workspace.html>.
+1. Launch the local workspace as above: `python3 poc-browser/serve.py --port 8012`, then open <http://127.0.0.1:8012/workspace/>.
 2. Go to **Workspace → AI Assistant Settings**.
 3. Set:
    - **Provider**: `Local (Ollama)`

@@ -10,8 +10,8 @@ depend on.
 
 - `features/briefs/*.md` (Stage 3).
 - `docs/architecture.md` (Stage 5).
-- Environment definition: `requirements.txt`, `install.sh`, `run.sh`,
-  `environment-notes.md` (Stage 4).
+- Environment definition: `requirements/requirements.txt`, `install.sh`, `run.sh`,
+  `docs/environment-notes.md` (Stage 4).
 
 ## Outputs
 
@@ -29,7 +29,7 @@ depend on.
 4. Build the database persistence layer and schema as specified.
 5. Implement every API endpoint defined in the API contracts.
 6. Implement the backend application logic that supports the features.
-7. Adhere to the environment set up in Stage 4 (`requirements.txt`,
+7. Adhere to the environment set up in Stage 4 (`requirements/requirements.txt`,
    `install.sh`, `run.sh`).
 8. Ensure the backend behaves per the feature briefs and matches the
    frontend-facing API contract.

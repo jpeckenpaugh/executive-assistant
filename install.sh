@@ -27,6 +27,6 @@ PY
 
 "${PYTHON_BIN}" -m venv "${VENV_DIR}"
 "${VENV_DIR}/bin/python" -m pip install --upgrade pip
-"${VENV_DIR}/bin/python" -m pip install --require-hashes -r "${PROJECT_DIR}/requirements.lock"
+"${VENV_DIR}/bin/python" -m pip install --require-hashes -r "${PROJECT_DIR}/requirements/requirements.lock"
 
-echo "Environment installed in ${VENV_DIR} from requirements.lock (hashes verified)"
+echo "Environment installed in ${VENV_DIR} from requirements/requirements.lock (hashes verified)"

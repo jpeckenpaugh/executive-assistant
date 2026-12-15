@@ -24,10 +24,10 @@ script is loaded only on a separate, static welcome page:
 - `poc-browser/index.html` — public welcome page: value proposition, demo
   guidance, the shared INDEX loader, and a clear link to open the workspace.
   It contains no workspace data, no API keys and no workspace application code.
-- `poc-browser/workspace.html` — the workspace application, preserving the
+- `poc-browser/workspace/index.html` — the workspace application, preserving the
   existing scripts/styles/links. It does **not** load `idx.js`.
 
-The launch link is a normal navigation to `./workspace.html`, not an embedded
+The launch link is a normal navigation to `./workspace/`, not an embedded
 frame on the same origin, so the remote script on the welcome page never runs
 in the workspace document. The welcome page itself contains only static
 public copy and stays fully usable if the INDEX request fails, is blocked by a
@@ -62,8 +62,8 @@ viewport layout.
 
 The Pages workflow (`deploy.yml`) is updated separately in this sprint. It must
 copy both `poc-browser/index.html` (welcome page) and
-`poc-browser/workspace.html` (workspace app) into `_site/`, along with the
+`poc-browser/workspace/index.html` (workspace app) into `_site/`, along with the
 existing `css/`, `js/`, `vendor/` and `favicon.ico` assets. `idx.js` must not be
-added to `workspace.html`, and no secrets should be injected into Pages assets.
+added to `workspace/index.html`, and no secrets should be injected into Pages assets.
 Remote scripts stay out of the private local FastAPI app by default; the
 FastAPI templates do not include INDEX.

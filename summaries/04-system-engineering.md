@@ -11,11 +11,11 @@ starter app using a project-local virtual environment and pinned dependencies.
 
 ## Outputs Produced
 
-- `requirements.txt`
+- `requirements/requirements.txt`
 - `install.sh`
 - `run.sh`
 - `.gitignore`
-- `environment-notes.md`
+- `docs/environment-notes.md`
 
 ## Key Decisions
 

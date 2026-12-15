@@ -1,12 +1,14 @@
 services:
   app:
-    build: .
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
     image: executive-assistant:local
     ports:
       # Bound to loopback only; do not expose the single-user app to the network.
       - "127.0.0.1:8000:8000"
     env_file:
-      - path: .env
+      - path: ../.env
         required: false
     environment:
       # Always store data in the persistent volume, regardless of local .env.

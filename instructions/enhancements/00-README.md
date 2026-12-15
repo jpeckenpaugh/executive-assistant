@@ -31,8 +31,8 @@ modify or add to them rather than creating them fresh.
 ├── frontend/                        existing — Stage 7 extends it
 ├── docs/
 │   └── architecture.md              existing — Stage 5 extends it
-├── requirements.txt                 existing (Stage 4 reassesses)
-├── environment-notes.md             existing (Stage 4 reassesses)
+├── requirements/requirements.txt                 existing (Stage 4 reassesses)
+├── docs/environment-notes.md             existing (Stage 4 reassesses)
 ├── install.sh / run.sh / .gitignore existing
 ├── README.md                        Stage 9 updates it
 └── instructions/

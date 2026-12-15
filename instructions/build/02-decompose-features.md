@@ -7,18 +7,18 @@ decides *what* capabilities the product has, not *how* they are implemented.
 
 ## Inputs
 
-- `concept.md` (from Stage 1).
+- `docs/concept.md` (from Stage 1).
 
 ## Outputs
 
 - One file per feature under `features/`, named `features/01-<name>.md`,
   `features/02-<name>.md`, and so on. Create the `features/` folder.
 - Each feature file lists the capability it represents. The features are
-  app-specific and derived from `concept.md`; they are not prescribed here.
+  app-specific and derived from `docs/concept.md`; they are not prescribed here.
 
 ## Instructions
 
-1. Read `concept.md`.
+1. Read `docs/concept.md`.
 2. Identify the discrete capabilities the product must provide to satisfy the
    concept.
 3. Name each capability clearly and concisely.
@@ -26,7 +26,7 @@ decides *what* capabilities the product has, not *how* they are implemented.
 5. Write one file per feature, numbered sequentially in the order you list
    them, e.g., `features/01-<name>.md`, `features/02-<name>.md`, … Use the
    feature name in place of `<name>`.
-6. Ensure the feature files fully cover every requirement in `concept.md`; do
+6. Ensure the feature files fully cover every requirement in `docs/concept.md`; do
    not silently drop any.
 7. Stay at the capability level. Do not describe behavior, workflows, or
    implementation.
@@ -36,10 +36,10 @@ decides *what* capabilities the product has, not *how* they are implemented.
 
 - Do NOT describe how features are technically implemented.
 - Do NOT write filenames, classes, SQL, API routes, or any code.
-- Do NOT add features that are not present in `concept.md`.
+- Do NOT add features that are not present in `docs/concept.md`.
 - Do NOT omit or rename features such that concept requirements are lost.
 - Do NOT write product decisions, constraints, or clarifications back into
-  `concept.md`; capture them in the feature files and your summary.
+  `docs/concept.md`; capture them in the feature files and your summary.
 - Do NOT jump ahead to design or architecture.
 
 ## Summary

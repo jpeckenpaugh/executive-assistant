@@ -4,7 +4,7 @@ Executive Assistant has two independent run modes with separate configuration
 surfaces: the local FastAPI server and the static browser app
 (`poc-browser/`). They do not share a database or read each other's settings.
 
-Copy `.env.example` to `.env` for local server overrides. `.env` is git ignored;
+Copy `deploy/.env.example` to `.env` for local server overrides. `.env` is git ignored;
 never commit credentials, API keys, databases, or browser exports.
 
 ## Server-only settings
@@ -26,7 +26,7 @@ false`) but always sets `EA_DATABASE_URL` to the container data volume.
 The browser workspace does not read `.env` or server environment variables.
 Its settings are stored in the browser (`localStorage` for non-secret
 preferences, `sessionStorage` for API keys) and the planner defaults live in
-`poc-browser/js/planner.js`. The entries in `.env.example` are documented
+`poc-browser/js/planner.js`. The entries in `deploy/.env.example` are documented
 reference defaults, not runtime wiring.
 
 | Setting | Default | Where configured | Purpose |
@@ -41,6 +41,6 @@ reference defaults, not runtime wiring.
 ## Secrets and ignored files
 
 `.gitignore` excludes `.env` and `.env.*` local overrides (while keeping
-`.env.example`), credential/key files, SQLite database files and sidecars, and
+`deploy/.env.example`), credential/key files, SQLite database files and sidecars, and
 browser export/backup files. Provider API keys belong in the browser session
 only; do not add them to `.env`.

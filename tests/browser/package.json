@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Playwright browser regression suite for the packaged Executive Assistant browser workspace.",
   "scripts": {
-    "test:browser": "playwright test --config tests/browser/playwright.config.mjs"
+    "test:browser": "playwright test --config playwright.config.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0"

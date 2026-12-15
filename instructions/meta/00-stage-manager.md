@@ -110,16 +110,16 @@ solid ground. Surface anything missing to the human rather than guessing:
    reported no open questions, immediately — resume the **same sub-agent** (via
    its task id) to execute the stage, preserving its analysis context.
 5. **Handle the build Stage 1 human role.** The build pipeline's Stage 1
-   (Concept Seed) is a human role, not an agent dispatch. If `concept.md`
+   (Concept Seed) is a human role, not an agent dispatch. If `docs/concept.md`
    already exists, mark the stage complete and move on — do not modify or
    overwrite the human's seed; the human edits it directly whenever they choose
    (e.g. to change the default stack). If it is missing, run the brainstorming
    session: guide the human through product identity / user / capabilities /
-   seed data, and write `concept.md` on the human's behalf while following the
+   seed data, and write `docs/concept.md` on the human's behalf while following the
    `concept-examples/` template — default baseline stack (Web App / Bootstrap /
    FastAPI+SQLite), app-appropriate seed data, enumerated capabilities — and
    **without** descending into the data model or implementation. Obtain the
-   human's approval of `concept.md`, then advance to Stage 2. The no-back-write
+   human's approval of `docs/concept.md`, then advance to Stage 2. The no-back-write
    guard (principle 6) applies to whatever seed is produced: it shapes the app
    but does not pre-decide the data model; downstream stages make and record
    those decisions.
@@ -141,10 +141,10 @@ solid ground. Surface anything missing to the human rather than guessing:
    answers to *data-model or implementation* questions from a downstream stage
    are recorded in the appropriate downstream artifact (`features/*.md`,
    `features/briefs/*.md`, or the pipeline's decision/summary) — never written
-   back into `concept.md` / `scope.md`. The concept shapes the app (identity,
+   back into `docs/concept.md` / `scope.md`. The concept shapes the app (identity,
    default stack, seed data, capabilities) but does not pre-decide the data
    model; downstream stages exist to make and record those decisions. The human
-   edits `concept.md` directly if they wish. Only an instruction-file bug is
+   edits `docs/concept.md` directly if they wish. Only an instruction-file bug is
    fixed at the source.
 8. **Enforce process conventions.** Ensure each stage writes its summary,
    commits and pushes as its final step with the correct message format
@@ -321,7 +321,7 @@ delegation (see "What NOT to do").
   source-level updates to the human instead.
 - Do NOT let a downstream data-model/implementation clarification mutate the
   seed concept/scope document; route the resolution to the downstream artifact
-  where it belongs. The human owns `concept.md` and may edit it directly.
+  where it belongs. The human owns `docs/concept.md` and may edit it directly.
 - Do NOT let a sub-agent's prompt drift from the standard prompts or the
   instruction file.
 - Do NOT skip verification of handoffs, summaries, or commits.

@@ -20,7 +20,7 @@ export async function waitForWorkspaceReady(page) {
 }
 
 export async function gotoWorkspace(page, hash = '/') {
-  await page.goto(`/workspace.html#${hash}`);
+  await page.goto(`/workspace/#${hash}`);
   await waitForWorkspaceReady(page);
 }
 

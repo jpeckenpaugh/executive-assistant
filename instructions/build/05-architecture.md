@@ -8,9 +8,9 @@ contracts so downstream engineers can implement independently.
 
 ## Inputs
 
-- `concept.md` (Stage 1).
+- `docs/concept.md` (Stage 1).
 - `features/briefs/*.md` (Stage 3).
-- Environment definition: `requirements.txt`, `environment-notes.md` (Stage 4).
+- Environment definition: `requirements/requirements.txt`, `docs/environment-notes.md` (Stage 4).
 
 ## Outputs
 
@@ -25,8 +25,8 @@ contracts so downstream engineers can implement independently.
 
 ## Instructions
 
-1. Read `concept.md`, `features/briefs/*.md`, and the environment definition
-   (`requirements.txt`, `environment-notes.md`).
+1. Read `docs/concept.md`, `features/briefs/*.md`, and the environment definition
+   (`requirements/requirements.txt`, `docs/environment-notes.md`).
 2. Create the `docs/` folder and write the specification to
    `docs/architecture.md`.
 3. Define the project/file structure and module boundaries.

@@ -135,7 +135,7 @@ Local behavior and cautions:
 ### INDEX and workspace isolation
 
 If INDEX is added to the public demo, follow the shared-loader guidance in
-`advice.md` rather than injecting a remote script into the workspace page or
+`docs/advice.md` rather than injecting a remote script into the workspace page or
 the local FastAPI app by default. Prefer a separate-origin/sandboxed welcome or
 launch page that has no access to the workspace origin, and never forward
 records, prompts, API keys or exports to INDEX. The workspace's AI settings

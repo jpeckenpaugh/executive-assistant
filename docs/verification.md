@@ -1,7 +1,7 @@
 # Verification, CI and deployment gating
 
 This document describes what runs in CI, how to reproduce every check locally,
-how the minimum regression table in `advice.md` maps to tests, and what is
+how the minimum regression table in `docs/advice.md` maps to tests, and what is
 still pending until the changes are pushed to GitHub.
 
 ## Workflow structure
@@ -10,13 +10,13 @@ still pending until the changes are pushed to GitHub.
 |---|---|---|---|
 | `.github/workflows/verify.yml` | `workflow_call` (reusable) | `contents: read` only | Runs five independent jobs: `lock-drift`, `backend`, `node-unit`, `browser`, `docker`. |
 | `.github/workflows/ci.yml` | `pull_request` and `push` to `main` | `contents: read` | Calls `verify.yml` for the commit. |
-| `.github/workflows/deploy.yml` | `push` to `main` and `workflow_dispatch` | top level `contents: read`; `pages: write` and `id-token: write` scoped to the `deploy` job only | Calls `verify.yml` as job `verify`; job `deploy` has `needs: verify`, so Pages deployment is gated on successful verification of the same commit in the same workflow run (including manual runs). Packages `_site` with `scripts/package_pages.sh` (including `workspace.html`) and deploys it. |
+| `.github/workflows/deploy.yml` | `push` to `main` and `workflow_dispatch` | top level `contents: read`; `pages: write` and `id-token: write` scoped to the `deploy` job only | Calls `verify.yml` as job `verify`; job `deploy` has `needs: verify`, so Pages deployment is gated on successful verification of the same commit in the same workflow run (including manual runs). Packages `_site` with `scripts/package_pages.sh` (including `workspace/index.html`) and deploys it. |
 
 ### Jobs inside `verify.yml`
 
 1. **`lock-drift`** — Python 3.12; runs `./scripts/check_lock.sh`.
-2. **`backend`** — Python 3.12; installs `requirements.lock` with
-   `pip install --require-hashes -r requirements.lock`; runs
+2. **`backend`** — Python 3.12; installs `requirements/requirements.lock` with
+   `pip install --require-hashes -r requirements/requirements.lock`; runs
    `python -m pytest tests/backend -q --junitxml=backend-test-results.xml` and
    parses the JUnit XML with a guard that fails on zero tests, failures/errors,
    or if every test was skipped. (pytest itself also exits 5 on empty
@@ -26,15 +26,15 @@ still pending until the changes are pushed to GitHub.
    failure and verifies both the AI suite (`Verification Complete: N/N`) and
    planner suite (`Planner Verification Complete: N/N`) summaries are present,
    have N > 0, and N passed equals N total.
-4. **`browser`** — Node 22; `npm ci` from `package-lock.json` (Playwright
-   pinned to `1.66.0`), `npx playwright install --with-deps chromium`,
+4. **`browser`** — Node 22; `npm ci --prefix tests/browser` from `tests/browser/package-lock.json` (Playwright
+   pinned to `1.66.0`), `tests/browser/node_modules/.bin/playwright install --with-deps chromium`,
    `./scripts/package_pages.sh _site`, then
-   `npx playwright test --config tests/browser/playwright.config.mjs` served
+   `tests/browser/node_modules/.bin/playwright test --config tests/browser/playwright.config.mjs` served
    over loopback at `http://127.0.0.1:4173` by `tests/browser/static-server.mjs`.
    The config packages the artifact again deterministically, so tests always
    exercise the exact packaged `_site`. Traces/screenshots/HTML report are
    uploaded on failure.
-5. **`docker`** — builds `Dockerfile`, creates a unique docker volume, runs the
+5. **`docker`** — builds `deploy/Dockerfile`, creates a unique docker volume, runs the
    container bound to `127.0.0.1:8010:8000`, creates a task through
    `POST /tasks/new` with `curl` (expects 303 and the title in `GET /tasks`),
    stops/removes the container, starts a new container against the same volume,
@@ -53,7 +53,7 @@ test-database paths/temp data only.
 ```
 
 Deterministically recreates the output directory (default `_site`) with
-`index.html`, `workspace.html`, `favicon.ico`, `css/`, `js/`, `vendor/`, and
+`index.html`, `workspace/index.html`, `favicon.ico`, `css/`, `js/`, `vendor/`, and
 `.nojekyll`. It refuses unsafe output paths and missing required assets. Used by
 the deploy workflow, CI, and the Playwright web server.
 
@@ -75,18 +75,18 @@ node tests/ci/run_node_suites.mjs   # CI wrapper with count guard
 ```
 
 Observed locally: **36/36** AI tests and **17/17** planner tests = **53/53**
-passed; CI guard reports both suites and 50 total. `poc-browser/scratch/`
+passed; CI guard reports both suites and 53 total. `poc-browser/scratch/`
 contains older manual scratch scripts and is intentionally not part of CI.
 
 ### Browser Playwright suite
 
 ```bash
-npm ci
-npx playwright install --with-deps chromium   # first time on a new machine
-npx playwright test --config tests/browser/playwright.config.mjs
+npm ci --prefix tests/browser
+tests/browser/node_modules/.bin/playwright install --with-deps chromium   # first time on a new machine
+tests/browser/node_modules/.bin/playwright test --config tests/browser/playwright.config.mjs
 ```
 
-Playwright is pinned to `1.66.0` in `package.json` and `package-lock.json`
+Playwright is pinned to `1.66.0` in `tests/browser/package.json` and `tests/browser/package-lock.json`
 (matches Chromium revision 1259). The config's `webServer` runs
 `scripts/package_pages.sh _site` and serves `_site` via
 `tests/browser/static-server.mjs` on `127.0.0.1:4173`; stop any process already
@@ -106,7 +106,7 @@ below); no `test.fail` annotations remain.
 ### Docker
 
 ```bash
-docker build -t executive-assistant:check .
+docker build -f deploy/Dockerfile -t executive-assistant:check .
 docker volume create ea-check-data
 docker run -d --name ea-check --rm -p 127.0.0.1:8010:8000 \
   -v ea-check-data:/data executive-assistant:check
@@ -125,7 +125,7 @@ docker rm -f ea-check && docker volume rm ea-check-data
 
 Observed locally: image build succeeded, create returned **303**, the task was
 present before and after container restart (same named volume), container uid
-was **10001**. `docker compose up` remains documented in `docs/setup.md`.
+was **10001**. `docker compose -f deploy/docker-compose.yml up` remains documented in `docs/setup.md`.
 
 ## Minimum regression coverage mapping
 

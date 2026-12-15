@@ -3,8 +3,8 @@
 ## Role / Purpose
 
 Reassess the development/runtime environment for the enhancement pass. The
-environment already exists from the v0.1 build (`requirements.txt`,
-`install.sh`, `run.sh`, `.gitignore`, `environment-notes.md`), so this stage
+environment already exists from the v0.1 build (`requirements/requirements.txt`,
+`install.sh`, `run.sh`, `.gitignore`, `docs/environment-notes.md`), so this stage
 determines whether the enhancements require any changes to it. It owns setup
 and environment; it does not define product behavior or implement application
 features.
@@ -12,13 +12,13 @@ features.
 ## Inputs
 
 - `features/briefs/*.md` (Stage 3).
-- Existing environment artifacts: `requirements.txt`, `install.sh`, `run.sh`,
-  `.gitignore`, `environment-notes.md`.
+- Existing environment artifacts: `requirements/requirements.txt`, `install.sh`, `run.sh`,
+  `.gitignore`, `docs/environment-notes.md`.
 
 ## Outputs
 
-- Updates (only if needed) to `requirements.txt`, `install.sh`, `run.sh`,
-  `.gitignore`, and `environment-notes.md`.
+- Updates (only if needed) to `requirements/requirements.txt`, `install.sh`, `run.sh`,
+  `.gitignore`, and `docs/environment-notes.md`.
 - If no environment changes are needed, no new outputs are required.
 
 ## Instructions
@@ -27,10 +27,10 @@ features.
 2. Determine whether any in-scope enhancement requires a new dependency,
    runtime change, script change, or environment note.
 3. If a change is needed, apply the minimal change:
-   - Add/update dependencies in `requirements.txt`.
+   - Add/update dependencies in `requirements/requirements.txt`.
    - Update `install.sh` and/or `run.sh` if setup or startup changes.
    - Update `.gitignore` if new generated/excluded paths appear.
-   - Update `environment-notes.md` with any new assumptions or caveats.
+   - Update `docs/environment-notes.md` with any new assumptions or caveats.
 4. If no change is needed, record that explicitly in your summary; do not make
    gratuitous edits.
 5. Do not change the environment contract that downstream roles rely on without

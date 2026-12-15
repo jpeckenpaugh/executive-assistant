@@ -11,7 +11,7 @@ the roles read and write are described below.
 
 ```
 .
-├── concept.md                      Stage 1
+├── docs/concept.md                      Stage 1
 ├── features/
 │   ├── 01-<name>.md                Stage 2 (one file per feature)
 │   ├── 02-<name>.md
@@ -19,11 +19,11 @@ the roles read and write are described below.
 │       ├── 01-<name>.md            Stage 3 (one brief per feature)
 │       ├── 02-<name>.md
 │       └── ...
-├── requirements.txt                Stage 4
+├── requirements/requirements.txt                Stage 4
 ├── install.sh                      Stage 4
 ├── run.sh                          Stage 4
 ├── .gitignore                      Stage 4
-├── environment-notes.md            Stage 4
+├── docs/environment-notes.md            Stage 4
 ├── backend/                        Stage 6 (all backend code)
 ├── frontend/                       Stage 7 (all frontend code)
 ├── docs/
@@ -43,10 +43,10 @@ The `docs/` folder is created by Stage 5.
 
 | Order | Role                    | Instruction file                    | Produces                                        |
 |-------|-------------------------|-------------------------------------|-------------------------------------------------|
-| 1     | Concept Seed (Human)    | `01-write-concept.md`               | `concept.md` (human-supplied; skipped if present) |
+| 1     | Concept Seed (Human)    | `01-write-docs/concept.md`               | `docs/concept.md` (human-supplied; skipped if present) |
 | 2     | Feature Decomposition   | `02-decompose-features.md`          | `features/01-<name>.md`, `features/02-<name>.md`, … |
 | 3     | Feature Brief Writer    | `03-write-feature-briefs.md`        | `features/briefs/01-<name>.md`, …               |
-| 4     | System Engineer         | `04-system-engineering.md`          | `requirements.txt`, `install.sh`, `run.sh`, `.gitignore`, `environment-notes.md` |
+| 4     | System Engineer         | `04-system-engineering.md`          | `requirements/requirements.txt`, `install.sh`, `run.sh`, `.gitignore`, `docs/environment-notes.md` |
 | 5     | Architect               | `05-architecture.md`                | `docs/architecture.md`                          |
 | 6     | Backend Engineer        | `06-backend.md`                     | code under `backend/`                           |
 | 7     | Frontend Engineer       | `07-frontend.md`                    | code under `frontend/`                          |
@@ -60,12 +60,12 @@ redo an upstream role's work, and must not reach forwards and do the next
 role's work. The outputs of one role become the inputs of the next:
 
 ```
-concept.md (human-supplied seed) -> features/*.md -> features/briefs/*.md ->
+docs/concept.md (human-supplied seed) -> features/*.md -> features/briefs/*.md ->
 env scripts -> docs/architecture.md -> backend/ -> frontend/ ->
 docs/verification-report.md -> README.md
 ```
 
-Stage 1 is a human role: `concept.md` is supplied by the human and the stage is
+Stage 1 is a human role: `docs/concept.md` is supplied by the human and the stage is
 skipped when it already exists. It is the only stage not executed by an agent.
 
 ## Summary requirement
@@ -101,9 +101,9 @@ directory (e.g. `/tmp`) or into the project tree.
 
 ## Verification of the pipeline
 
-- Stage 1 is a human role: it is skipped when `concept.md` already exists and
+- Stage 1 is a human role: it is skipped when `docs/concept.md` already exists and
   otherwise runs a brainstorming session to produce it (see
-  `01-write-concept.md`). It is not executed by an agent.
+  `01-write-docs/concept.md`). It is not executed by an agent.
 - Each role works only from the artifacts listed under "Inputs" in its
   instruction file.
 - Each role produces only the artifacts listed under "Outputs".
@@ -111,10 +111,10 @@ directory (e.g. `/tmp`) or into the project tree.
 - No role performs the work of another role, silently rewrites requirements,
   or repairs/redesigns work outside its scope.
 - No role writes data-model or implementation decisions, constraints, or
-  clarifications back into `concept.md`. The concept is the human-owned seed
+  clarifications back into `docs/concept.md`. The concept is the human-owned seed
   that shapes the app (identity, default stack, seed data, capabilities); it
   does not pre-decide the data model. Downstream stages make and record those
   decisions in their own artifacts (`features/*.md`, `features/briefs/*.md`,
-  summaries). The human edits `concept.md` directly if they wish.
+  summaries). The human edits `docs/concept.md` directly if they wish.
 - Each stage commits and pushes its work to the current branch as its final
   step (see "Per-stage commits").

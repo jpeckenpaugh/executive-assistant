@@ -10,8 +10,8 @@ fix, redesign, or extend anything.
 ## Inputs
 
 - Completed application (the `backend/` and `frontend/` folders).
-- Environment scripts: `install.sh`, `run.sh`, `requirements.txt` (Stage 4).
-- Approved specifications: `concept.md`, `features/briefs/*.md`,
+- Environment scripts: `install.sh`, `run.sh`, `requirements/requirements.txt` (Stage 4).
+- Approved specifications: `docs/concept.md`, `features/briefs/*.md`,
   `docs/architecture.md` — used to derive the verification checklist.
 
 ## Outputs
