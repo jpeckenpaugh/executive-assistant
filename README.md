@@ -39,9 +39,11 @@ AI provider (Gemini, OpenAI, a custom OpenAI-compatible endpoint, or Anthropic),
 the prompt and relevant record context you submit are sent to that provider
 from your browser; API keys are kept in session-only storage by default.
 Nothing is sent to an AI provider unless you trigger an AI action, and no
-provider key is required for the demo. See
-[docs/index-integration.md](docs/index-integration.md) for how the public
-welcome page is isolated from workspace data and the optional INDEX launcher.
+provider key is required for the demo. The shared INDEX launcher loads on both
+the welcome page and `/workspace/` and stays optional; the app renders and works
+normally if it is blocked. See
+[docs/index-integration.md](docs/index-integration.md) for the INDEX integration
+and credential/data mitigations.
 
 ### Local FastAPI app
 
@@ -112,9 +114,8 @@ real Ollama run, Atlas rescan). Check GitHub Actions for the latest CI run.
 
 ## Index / mapping
 
-- [docs/index-integration.md](docs/index-integration.md) — why the shared INDEX
-  script lives only on the isolated welcome page and how workspace data/keys are
-  protected.
+- [docs/index-integration.md](docs/index-integration.md) — shared INDEX loader
+  on the welcome and workspace pages and how workspace data/keys are protected.
 - [docs/discovery-handoff.md](docs/discovery-handoff.md) — baseline metrics and
   pending GitHub About/homepage/topic settings.
 - [docs/evidence.md](docs/evidence.md) — before/after table covering every

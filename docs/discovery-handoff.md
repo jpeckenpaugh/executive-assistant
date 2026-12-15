@@ -76,7 +76,7 @@ Applied 2026-12-15 with `gh repo edit jpeckenpaugh/executive-assistant`:
 - `poc-browser/index.html` is the isolated welcome page with the shared INDEX
   loader and a launch link to `poc-browser/workspace/index.html`.
 - `poc-browser/workspace/index.html` preserves the former workspace app markup/scripts
-  and does not include the INDEX script.
+  and includes the shared INDEX loader on the `/workspace/` page.
 - Both pages are verified locally via `python3 poc-browser/serve.py` (HTTP 200
   for `/` and `/workspace/`). No CI run or production deployment is claimed
   from this subagent.

@@ -132,15 +132,14 @@ Local behavior and cautions:
   / `ollama list`) and sanitized output when performing that manual test; the
   local run is unverified until then.
 
-### INDEX and workspace isolation
+### INDEX integration
 
-If INDEX is added to the public demo, follow the shared-loader guidance in
-`docs/advice.md` rather than injecting a remote script into the workspace page or
-the local FastAPI app by default. Prefer a separate-origin/sandboxed welcome or
-launch page that has no access to the workspace origin, and never forward
-records, prompts, API keys or exports to INDEX. The workspace's AI settings
-live in this origin's storage; keep untrusted remote scripts out of pages that
-can read the form or session key.
+The shared INDEX loader (`https://idx.getops.net/idx.js?v=79`) is included on
+both the welcome page and the `/workspace/` workspace page. It stays optional:
+if the request fails or is blocked, the pages remain fully usable. API keys are
+session-only in `sessionStorage`, legacy `localStorage` keys are stripped, and
+the app never forwards records, prompts, keys or exports to INDEX; the local
+FastAPI app does not load remote scripts. See `docs/index-integration.md`.
 
 ### Workspace settings integration contract (`js/ai/settings.js`)
 
