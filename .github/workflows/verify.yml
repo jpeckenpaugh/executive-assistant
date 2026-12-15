@@ -14,8 +14,8 @@ jobs:
     env:
       PYTHON_BIN: python
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Verify requirements/requirements.lock matches requirements/requirements-dev.txt
@@ -26,8 +26,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Install locked runtime and test dependencies
@@ -54,10 +54,11 @@ jobs:
           PY
       - name: Upload backend test log on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: backend-pytest-log
           path: backend-pytest.log
+          if-no-files-found: ignore
           retention-days: 7
 
   node-unit:
@@ -65,8 +66,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - name: Run AI and planner suites with empty-discovery guard
@@ -77,11 +78,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
+          cache-dependency-path: tests/browser/package-lock.json
       - name: Install locked browser test toolchain
         run: npm ci --prefix tests/browser
       - name: Install Chromium and OS dependencies
@@ -95,12 +97,13 @@ jobs:
           EA_TEST_SITE_DIR: _site
       - name: Upload Playwright diagnostics on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-diagnostics
           path: |
             test-results
             playwright-report
+          if-no-files-found: ignore
           retention-days: 7
 
   docker:
@@ -108,7 +111,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build container image
         run: docker build -f deploy/Dockerfile -t executive-assistant:ci .
       - name: Verify record survives container restart
