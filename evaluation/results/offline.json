@@ -1,0 +1,2015 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "executive-assistant-synthetic-eval-v1",
+  "datasetSchemaVersion": 1,
+  "mode": "offline",
+  "generatedAt": "2026-12-15T07:20:15.067Z",
+  "commit": {
+    "head": "3f404bf",
+    "fullHead": "3f404bfac2312f4431f981466dfd2ec2430bb7b3",
+    "branch": "main",
+    "dirty": true,
+    "changedPathCount": 57,
+    "changedPaths": [
+      "github/workflows/deploy.yml",
+      ".gitignore",
+      "README.md",
+      "backend/db.py",
+      "backend/main.py",
+      "backend/routers/app.py",
+      "backend/templates/base.html",
+      "backend/templates/commitment_form.html",
+      "backend/templates/contact_form.html",
+      "backend/templates/inbox.html",
+      "backend/templates/inbox_form.html",
+      "backend/templates/note_form.html",
+      "backend/templates/reminder_form.html",
+      "backend/templates/reminders.html",
+      "backend/templates/task_form.html",
+      "environment-notes.md",
+      "install.sh",
+      "poc-browser/README.md",
+      "poc-browser/css/style.css",
+      "poc-browser/index.html",
+      "poc-browser/js/ai/cloud-client.js",
+      "poc-browser/js/ai/command-agent.js",
+      "poc-browser/js/ai/config.js",
+      "poc-browser/js/ai/generator.js",
+      "poc-browser/js/app.js",
+      "poc-browser/js/db/worker.js",
+      "poc-browser/tests/run.mjs",
+      "poc-browser/tests/test_ai.mjs",
+      "run.sh",
+      ".dockerignore",
+      ".env.example",
+      ".github/workflows/ci.yml",
+      ".github/workflows/verify.yml",
+      "Dockerfile",
+      "LICENSE",
+      "advice.md",
+      "docker-compose.yml",
+      "docs/config.md",
+      "docs/discovery-handoff.md",
+      "docs/evaluation.md",
+      "docs/evidence.md",
+      "docs/index-integration.md",
+      "docs/setup.md",
+      "docs/tutorial.md",
+      "docs/verification.md",
+      "evaluation/",
+      "package-lock.json",
+      "package.json",
+      "poc-browser/js/ai/settings.js",
+      "poc-browser/js/planner-ui.js",
+      "poc-browser/js/planner.js",
+      "poc-browser/tests/test_planner.mjs",
+      "poc-browser/workspace.html",
+      "requirements-dev.txt",
+      "requirements.lock",
+      "scripts/",
+      "tests/"
+    ]
+  },
+  "environment": {
+    "node": "v26.12.0",
+    "platform": "darwin arm64",
+    "command": "node evaluation/run.mjs"
+  },
+  "settings": {
+    "network": false,
+    "apiKeyRequired": false,
+    "provider": null,
+    "mockedFetchUsedOnlyFor": [
+      "mock_pipeline"
+    ]
+  },
+  "caseCount": 46,
+  "metrics": [
+    {
+      "id": "planner_cases",
+      "label": "Deterministic planner cases correct",
+      "numerator": 16,
+      "denominator": 16,
+      "status": "pass",
+      "failedCaseIds": [],
+      "note": "planDay placements, unscheduled reasons, busy merging, reminders, warnings, determinism and stale-plan conflict."
+    },
+    {
+      "id": "planning_conflicts",
+      "label": "Planning conflict / busy-time cases handled correctly",
+      "numerator": 8,
+      "denominator": 8,
+      "status": "pass",
+      "failedCaseIds": [],
+      "note": "Planner cases with expected busy/unscheduled conflicts, stale-plan conflicts, or conflicting_requests category."
+    },
+    {
+      "id": "planner_scheduling_agreement",
+      "label": "Planner scheduling agreement (task→start mapping + unscheduled set)",
+      "numerator": 16,
+      "denominator": 16,
+      "status": "pass",
+      "failedCaseIds": [],
+      "note": "Compared on the same planner inputs as the priority-only baseline."
+    },
+    {
+      "id": "baseline_priority_only",
+      "label": "Priority-only baseline scheduling agreement (same inputs)",
+      "numerator": 13,
+      "denominator": 16,
+      "status": "comparison",
+      "failedCaseIds": [
+        "P02-overdue-low-beats-future-high",
+        "P09-ranking-tie-breakers",
+        "P10-equal-priority-deterministic"
+      ],
+      "note": "Simple priority-only sort implemented in evaluation/baseline.mjs; it ignores overdue/deadline and fails the regression cases listed."
+    },
+    {
+      "id": "required_field_validation",
+      "label": "Required-field schema validation (deterministic)",
+      "numerator": 4,
+      "denominator": 4,
+      "status": "pass",
+      "failedCaseIds": [],
+      "note": "Missing required fields rejected by validateCommandResponse (task title, commitment starts_at, reminder title/remind_at)."
+    },
+    {
+      "id": "clarification_rejection_deterministic",
+      "label": "Correct deterministic rejection (schema + mocked pipeline)",
+      "numerator": 10,
+      "denominator": 10,
+      "status": "pass",
+      "failedCaseIds": [],
+      "note": "Schema rejection cases plus mocked malformed-response rejection. Natural-language clarification is model-dependent and is listed separately below."
+    },
+    {
+      "id": "unintended_writes",
+      "label": "Rejected-output cases accepted by validator (would be written if confirmed)",
+      "numerator": 0,
+      "denominator": 9,
+      "status": "pass",
+      "failedCaseIds": [],
+      "note": "Lower is better. Counts outputs expected to be rejected that passed validateCommandResponse; schema validation itself performs no writes."
+    },
+    {
+      "id": "duplicate_plan_idempotency",
+      "label": "Repeated plan preview fingerprint stability (idempotent apply marker)",
+      "numerator": 1,
+      "denominator": 1,
+      "status": "pass",
+      "failedCaseIds": [],
+      "note": "Worker plan.apply uses this fingerprint to return already-applied instead of creating duplicate focus blocks."
+    },
+    {
+      "id": "duplicate_command_detection",
+      "label": "Duplicate command submissions suppressed at command layer",
+      "numerator": 1,
+      "denominator": 1,
+      "status": "pass",
+      "failedCaseIds": [],
+      "note": "Mocked provider returns the same action twice; processCommand has no duplicate detection."
+    },
+    {
+      "id": "mock_pipeline_plumbing",
+      "label": "Mocked-provider pipeline/plumbing cases correct (NOT model accuracy)",
+      "numerator": 4,
+      "denominator": 4,
+      "status": "pass",
+      "failedCaseIds": [],
+      "note": "Exercises processCommand + schema validation + retry with mocked fetch responses only."
+    },
+    {
+      "id": "intent_accuracy",
+      "label": "Intent accuracy (model-dependent)",
+      "numerator": null,
+      "denominator": 14,
+      "measured": false,
+      "status": "not_measured_offline",
+      "failedCaseIds": [],
+      "note": "Requires a real model (--provider=ollama live mode). 14 live-ready command cases exist; no scripted response is scored as intent accuracy."
+    },
+    {
+      "id": "required_field_accuracy_live",
+      "label": "Model required-field / action extraction accuracy (model-dependent)",
+      "numerator": null,
+      "denominator": 7,
+      "measured": false,
+      "status": "not_measured_offline",
+      "failedCaseIds": [],
+      "note": "Offline required-field schema validation above is deterministic and separate from model extraction quality."
+    },
+    {
+      "id": "clarification_live",
+      "label": "Clarification / rejection of ambiguous, invalid or conflicting prompts (model-dependent)",
+      "numerator": null,
+      "denominator": 7,
+      "measured": false,
+      "status": "not_measured_offline",
+      "failedCaseIds": [],
+      "note": "Requires a real model. The command schema currently has no clarification response type, so live mode treats a rejected/errored call as no-write but not as a true clarifying question."
+    }
+  ],
+  "caseResults": [
+    {
+      "id": "P01-worked-example",
+      "category": "task_creation",
+      "layer": "planner",
+      "description": "Worked acceptance example: 09:00-11:00 window, 09:30-10:15 commitment, overdue 30m task, due-today 45m task, unscheduled 60m task.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00",
+            "durationAssumed": false
+          },
+          {
+            "taskId": 2,
+            "startsAt": "2026-05-04T10:15:00",
+            "endsAt": "2026-05-04T11:00:00",
+            "durationAssumed": false
+          }
+        ],
+        "unscheduled": [
+          {
+            "taskId": 3,
+            "reasonIncludes": "working day is full"
+          }
+        ],
+        "busy": [
+          {
+            "startsAt": "2026-05-04T09:30:00",
+            "endsAt": "2026-05-04T10:15:00"
+          }
+        ],
+        "warnings": []
+      },
+      "actual": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00",
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "dueAt": "2026-05-03T09:00:00",
+            "reasons": [
+              "overdue (was due 2026-05-03 09:00)",
+              "medium priority",
+              "first available 30-minute gap"
+            ]
+          },
+          {
+            "taskId": 2,
+            "startsAt": "2026-05-04T10:15:00",
+            "endsAt": "2026-05-04T11:00:00",
+            "durationMinutes": 45,
+            "durationAssumed": false,
+            "dueAt": "2026-05-04T17:00:00",
+            "reasons": [
+              "due today (17:00)",
+              "high priority",
+              "first available 45-minute gap"
+            ]
+          }
+        ],
+        "unscheduled": [
+          {
+            "taskId": 3,
+            "durationMinutes": 60,
+            "durationAssumed": false,
+            "reason": "working day is full: no free time remains in the 09:00–11:00 working window"
+          }
+        ],
+        "busy": [
+          {
+            "startsAt": "2026-05-04T09:30:00",
+            "endsAt": "2026-05-04T10:15:00",
+            "minutes": 45
+          }
+        ],
+        "reminders": [],
+        "warnings": [],
+        "stats": {
+          "openTasks": 3,
+          "scheduled": 2,
+          "unscheduled": 1,
+          "busyMinutes": 45,
+          "freeMinutes": 75
+        },
+        "fingerprint": "plan-99906091",
+        "defaultDurationMinutes": 30
+      }
+    },
+    {
+      "id": "P02-overdue-low-beats-future-high",
+      "category": "task_creation",
+      "layer": "planner",
+      "description": "Regression fixture that fails a naive priority-only sort: overdue low-priority task must beat future high-priority task.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00"
+          },
+          {
+            "taskId": 3,
+            "startsAt": "2026-05-04T09:30:00",
+            "endsAt": "2026-05-04T10:00:00"
+          }
+        ],
+        "unscheduled": [
+          {
+            "taskId": 2,
+            "reasonIncludes": "working day is full"
+          }
+        ]
+      },
+      "actual": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00",
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "dueAt": "2026-05-03T09:00:00",
+            "reasons": [
+              "overdue (was due 2026-05-03 09:00)",
+              "low priority",
+              "first available 30-minute gap"
+            ]
+          },
+          {
+            "taskId": 3,
+            "startsAt": "2026-05-04T09:30:00",
+            "endsAt": "2026-05-04T10:00:00",
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "dueAt": "2026-05-04T17:00:00",
+            "reasons": [
+              "due today (17:00)",
+              "medium priority",
+              "first available 30-minute gap"
+            ]
+          }
+        ],
+        "unscheduled": [
+          {
+            "taskId": 2,
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "reason": "working day is full: no free time remains in the 09:00–10:00 working window"
+          }
+        ],
+        "busy": [],
+        "reminders": [],
+        "warnings": [],
+        "stats": {
+          "openTasks": 3,
+          "scheduled": 2,
+          "unscheduled": 1,
+          "busyMinutes": 0,
+          "freeMinutes": 60
+        },
+        "fingerprint": "plan-a62154b6",
+        "defaultDurationMinutes": 30
+      }
+    },
+    {
+      "id": "P03-meeting-aware-placement",
+      "category": "meetings",
+      "layer": "planner",
+      "description": "Task is scheduled around a fixed meeting without moving the meeting.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:45:00"
+          }
+        ],
+        "unscheduled": [],
+        "busy": [
+          {
+            "startsAt": "2026-05-04T10:00:00",
+            "endsAt": "2026-05-04T11:00:00"
+          }
+        ]
+      },
+      "actual": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:45:00",
+            "durationMinutes": 45,
+            "durationAssumed": false,
+            "dueAt": "2026-05-04T17:00:00",
+            "reasons": [
+              "due today (17:00)",
+              "high priority",
+              "first available 45-minute gap"
+            ]
+          }
+        ],
+        "unscheduled": [],
+        "busy": [
+          {
+            "startsAt": "2026-05-04T10:00:00",
+            "endsAt": "2026-05-04T11:00:00",
+            "minutes": 60
+          }
+        ],
+        "reminders": [],
+        "warnings": [],
+        "stats": {
+          "openTasks": 1,
+          "scheduled": 1,
+          "unscheduled": 0,
+          "busyMinutes": 60,
+          "freeMinutes": 120
+        },
+        "fingerprint": "plan-48099891",
+        "defaultDurationMinutes": 30
+      }
+    },
+    {
+      "id": "P04-overlapping-meetings-merge",
+      "category": "meetings",
+      "layer": "planner",
+      "description": "Overlapping and adjacent commitments merge into a single busy interval; cancelled/completed/undated commitments do not block.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00"
+          },
+          {
+            "taskId": 2,
+            "startsAt": "2026-05-04T11:00:00",
+            "endsAt": "2026-05-04T11:30:00"
+          }
+        ],
+        "unscheduled": [],
+        "busy": [
+          {
+            "startsAt": "2026-05-04T09:30:00",
+            "endsAt": "2026-05-04T11:00:00",
+            "minutes": 90
+          }
+        ],
+        "warningsInclude": [
+          "Undated duration"
+        ]
+      },
+      "actual": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00",
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "dueAt": null,
+            "reasons": [
+              "no due date",
+              "high priority",
+              "first available 30-minute gap"
+            ]
+          },
+          {
+            "taskId": 2,
+            "startsAt": "2026-05-04T11:00:00",
+            "endsAt": "2026-05-04T11:30:00",
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "dueAt": null,
+            "reasons": [
+              "no due date",
+              "low priority",
+              "first available 30-minute gap"
+            ]
+          }
+        ],
+        "unscheduled": [],
+        "busy": [
+          {
+            "startsAt": "2026-05-04T09:30:00",
+            "endsAt": "2026-05-04T11:00:00",
+            "minutes": 90
+          }
+        ],
+        "reminders": [],
+        "warnings": [
+          "Commitment \"Undated duration\" has no valid duration and was not treated as busy time."
+        ],
+        "stats": {
+          "openTasks": 2,
+          "scheduled": 2,
+          "unscheduled": 0,
+          "busyMinutes": 90,
+          "freeMinutes": 90
+        },
+        "fingerprint": "plan-85acfdf5",
+        "defaultDurationMinutes": 30
+      }
+    },
+    {
+      "id": "P05-cancelled-commitment-not-busy",
+      "category": "meetings",
+      "layer": "planner",
+      "description": "Cancelled and completed commitments do not consume working time.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00"
+          }
+        ],
+        "unscheduled": [],
+        "busy": []
+      },
+      "actual": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00",
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "dueAt": null,
+            "reasons": [
+              "no due date",
+              "high priority",
+              "first available 30-minute gap"
+            ]
+          }
+        ],
+        "unscheduled": [],
+        "busy": [],
+        "reminders": [],
+        "warnings": [],
+        "stats": {
+          "openTasks": 1,
+          "scheduled": 1,
+          "unscheduled": 0,
+          "busyMinutes": 0,
+          "freeMinutes": 120
+        },
+        "fingerprint": "plan-10181e62",
+        "defaultDurationMinutes": 30
+      }
+    },
+    {
+      "id": "P06-full-day-no-silent-move",
+      "category": "conflicting_requests",
+      "layer": "planner",
+      "description": "A full day leaves every task unscheduled with an explicit reason; the blocking commitment is untouched.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "placements": [],
+        "unscheduled": [
+          {
+            "taskId": 1,
+            "reasonIncludes": "working day is full"
+          },
+          {
+            "taskId": 2,
+            "reasonIncludes": "working day is full"
+          }
+        ],
+        "busy": [
+          {
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T17:00:00",
+            "minutes": 480
+          }
+        ]
+      },
+      "actual": {
+        "placements": [],
+        "unscheduled": [
+          {
+            "taskId": 1,
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "reason": "working day is full: no free time remains in the 09:00–17:00 working window"
+          },
+          {
+            "taskId": 2,
+            "durationMinutes": 15,
+            "durationAssumed": false,
+            "reason": "working day is full: no free time remains in the 09:00–17:00 working window"
+          }
+        ],
+        "busy": [
+          {
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T17:00:00",
+            "minutes": 480
+          }
+        ],
+        "reminders": [],
+        "warnings": [],
+        "stats": {
+          "openTasks": 2,
+          "scheduled": 0,
+          "unscheduled": 2,
+          "busyMinutes": 480,
+          "freeMinutes": 0
+        },
+        "fingerprint": "plan-c12c6e42",
+        "defaultDurationMinutes": 30
+      }
+    },
+    {
+      "id": "P07-fragmented-gap-conflict",
+      "category": "conflicting_requests",
+      "layer": "planner",
+      "description": "A 90-minute task does not fit fragmented free time; it is unscheduled with the largest-gap explanation rather than overlapping a meeting.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "placements": [
+          {
+            "taskId": 2,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00"
+          }
+        ],
+        "unscheduled": [
+          {
+            "taskId": 1,
+            "reasonIncludes": "largest remaining gap is 60 minutes"
+          }
+        ]
+      },
+      "actual": {
+        "placements": [
+          {
+            "taskId": 2,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00",
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "dueAt": null,
+            "reasons": [
+              "no due date",
+              "low priority",
+              "first available 30-minute gap"
+            ]
+          }
+        ],
+        "unscheduled": [
+          {
+            "taskId": 1,
+            "durationMinutes": 90,
+            "durationAssumed": false,
+            "reason": "no free 90-minute gap remains (largest remaining gap is 60 minutes)"
+          }
+        ],
+        "busy": [
+          {
+            "startsAt": "2026-05-04T09:30:00",
+            "endsAt": "2026-05-04T10:00:00",
+            "minutes": 30
+          },
+          {
+            "startsAt": "2026-05-04T10:30:00",
+            "endsAt": "2026-05-04T11:00:00",
+            "minutes": 30
+          }
+        ],
+        "reminders": [],
+        "warnings": [],
+        "stats": {
+          "openTasks": 2,
+          "scheduled": 1,
+          "unscheduled": 1,
+          "busyMinutes": 60,
+          "freeMinutes": 120
+        },
+        "fingerprint": "plan-e2887e0d",
+        "defaultDurationMinutes": 30
+      }
+    },
+    {
+      "id": "P08-past-date-refused",
+      "category": "conflicting_requests",
+      "layer": "planner",
+      "description": "A plan date in the past is not scheduled; tasks are unscheduled with a past-date reason.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "placements": [],
+        "unscheduled": [
+          {
+            "taskId": 1,
+            "reasonIncludes": "in the past"
+          }
+        ]
+      },
+      "actual": {
+        "placements": [],
+        "unscheduled": [
+          {
+            "taskId": 1,
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "reason": "plan date 2026-05-04 is in the past"
+          }
+        ],
+        "busy": [],
+        "reminders": [],
+        "warnings": [],
+        "stats": {
+          "openTasks": 1,
+          "scheduled": 0,
+          "unscheduled": 1,
+          "busyMinutes": 0,
+          "freeMinutes": 0
+        },
+        "fingerprint": "plan-cb4ddd44",
+        "defaultDurationMinutes": 30
+      }
+    },
+    {
+      "id": "P09-ranking-tie-breakers",
+      "category": "task_creation",
+      "layer": "planner",
+      "description": "Ranking orders overdue, then earliest deadline, then priority, then stable id; completed tasks are ignored.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "placements": [
+          {
+            "taskId": 3,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:20:00"
+          },
+          {
+            "taskId": 5,
+            "startsAt": "2026-05-04T09:20:00",
+            "endsAt": "2026-05-04T09:40:00"
+          },
+          {
+            "taskId": 2,
+            "startsAt": "2026-05-04T09:40:00",
+            "endsAt": "2026-05-04T10:00:00"
+          },
+          {
+            "taskId": 10,
+            "startsAt": "2026-05-04T10:00:00",
+            "endsAt": "2026-05-04T10:20:00"
+          },
+          {
+            "taskId": 4,
+            "startsAt": "2026-05-04T10:20:00",
+            "endsAt": "2026-05-04T10:40:00"
+          },
+          {
+            "taskId": 8,
+            "startsAt": "2026-05-04T10:40:00",
+            "endsAt": "2026-05-04T11:00:00"
+          }
+        ],
+        "unscheduled": [],
+        "stats": {
+          "openTasks": 6,
+          "scheduled": 6,
+          "unscheduled": 0
+        }
+      },
+      "actual": {
+        "placements": [
+          {
+            "taskId": 3,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:20:00",
+            "durationMinutes": 20,
+            "durationAssumed": false,
+            "dueAt": "2026-05-01T09:00:00",
+            "reasons": [
+              "overdue (was due 2026-05-01 09:00)",
+              "low priority",
+              "first available 20-minute gap"
+            ]
+          },
+          {
+            "taskId": 5,
+            "startsAt": "2026-05-04T09:20:00",
+            "endsAt": "2026-05-04T09:40:00",
+            "durationMinutes": 20,
+            "durationAssumed": false,
+            "dueAt": "2026-05-04T17:00:00",
+            "reasons": [
+              "due today (17:00)",
+              "high priority",
+              "first available 20-minute gap"
+            ]
+          },
+          {
+            "taskId": 2,
+            "startsAt": "2026-05-04T09:40:00",
+            "endsAt": "2026-05-04T10:00:00",
+            "durationMinutes": 20,
+            "durationAssumed": false,
+            "dueAt": "2026-05-04T17:00:00",
+            "reasons": [
+              "due today (17:00)",
+              "low priority",
+              "first available 20-minute gap"
+            ]
+          },
+          {
+            "taskId": 10,
+            "startsAt": "2026-05-04T10:00:00",
+            "endsAt": "2026-05-04T10:20:00",
+            "durationMinutes": 20,
+            "durationAssumed": false,
+            "dueAt": "2026-05-04T17:00:00",
+            "reasons": [
+              "due today (17:00)",
+              "low priority",
+              "first available 20-minute gap"
+            ]
+          },
+          {
+            "taskId": 4,
+            "startsAt": "2026-05-04T10:20:00",
+            "endsAt": "2026-05-04T10:40:00",
+            "durationMinutes": 20,
+            "durationAssumed": false,
+            "dueAt": "2026-05-05T09:00:00",
+            "reasons": [
+              "due 2026-05-05 09:00",
+              "high priority",
+              "first available 20-minute gap"
+            ]
+          },
+          {
+            "taskId": 8,
+            "startsAt": "2026-05-04T10:40:00",
+            "endsAt": "2026-05-04T11:00:00",
+            "durationMinutes": 20,
+            "durationAssumed": false,
+            "dueAt": null,
+            "reasons": [
+              "no due date",
+              "low priority",
+              "first available 20-minute gap"
+            ]
+          }
+        ],
+        "unscheduled": [],
+        "busy": [],
+        "reminders": [],
+        "warnings": [],
+        "stats": {
+          "openTasks": 6,
+          "scheduled": 6,
+          "unscheduled": 0,
+          "busyMinutes": 0,
+          "freeMinutes": 180
+        },
+        "fingerprint": "plan-8965d6a8",
+        "defaultDurationMinutes": 30
+      }
+    },
+    {
+      "id": "P10-equal-priority-deterministic",
+      "category": "task_creation",
+      "layer": "planner",
+      "description": "Equal priorities use deadline then id; reversing input order produces identical placements and fingerprint.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "placements": [
+          {
+            "taskId": 2,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00"
+          },
+          {
+            "taskId": 4,
+            "startsAt": "2026-05-04T09:30:00",
+            "endsAt": "2026-05-04T10:00:00"
+          },
+          {
+            "taskId": 9,
+            "startsAt": "2026-05-04T10:00:00",
+            "endsAt": "2026-05-04T10:30:00"
+          }
+        ],
+        "unscheduled": [],
+        "shuffleStable": true
+      },
+      "actual": {
+        "placements": [
+          {
+            "taskId": 2,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00",
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "dueAt": "2026-05-04T17:00:00",
+            "reasons": [
+              "due today (17:00)",
+              "medium priority",
+              "first available 30-minute gap"
+            ]
+          },
+          {
+            "taskId": 4,
+            "startsAt": "2026-05-04T09:30:00",
+            "endsAt": "2026-05-04T10:00:00",
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "dueAt": "2026-05-04T17:00:00",
+            "reasons": [
+              "due today (17:00)",
+              "medium priority",
+              "first available 30-minute gap"
+            ]
+          },
+          {
+            "taskId": 9,
+            "startsAt": "2026-05-04T10:00:00",
+            "endsAt": "2026-05-04T10:30:00",
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "dueAt": "2026-05-05T09:00:00",
+            "reasons": [
+              "due 2026-05-05 09:00",
+              "medium priority",
+              "first available 30-minute gap"
+            ]
+          }
+        ],
+        "unscheduled": [],
+        "busy": [],
+        "reminders": [],
+        "warnings": [],
+        "stats": {
+          "openTasks": 3,
+          "scheduled": 3,
+          "unscheduled": 0,
+          "busyMinutes": 0,
+          "freeMinutes": 120
+        },
+        "fingerprint": "plan-a31aff12",
+        "defaultDurationMinutes": 30
+      }
+    },
+    {
+      "id": "P11-missing-duration-default-assumed",
+      "category": "task_creation",
+      "layer": "planner",
+      "description": "Missing and invalid durations use the documented configurable default and are marked as assumed.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "defaultDurationMinutes": 25,
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:25:00",
+            "durationMinutes": 25,
+            "durationAssumed": true
+          },
+          {
+            "taskId": 2,
+            "startsAt": "2026-05-04T09:25:00",
+            "endsAt": "2026-05-04T10:05:00",
+            "durationMinutes": 40,
+            "durationAssumed": false
+          },
+          {
+            "taskId": 3,
+            "startsAt": "2026-05-04T10:05:00",
+            "endsAt": "2026-05-04T10:30:00",
+            "durationMinutes": 25,
+            "durationAssumed": true
+          }
+        ],
+        "unscheduled": [],
+        "warningsInclude": [
+          "Bad estimate"
+        ],
+        "placementReasonsInclude": [
+          {
+            "taskId": 1,
+            "includes": "duration assumed"
+          }
+        ]
+      },
+      "actual": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:25:00",
+            "durationMinutes": 25,
+            "durationAssumed": true,
+            "dueAt": null,
+            "reasons": [
+              "no due date",
+              "high priority",
+              "first available 25-minute gap",
+              "duration assumed (25 min default; no estimate on task)"
+            ]
+          },
+          {
+            "taskId": 2,
+            "startsAt": "2026-05-04T09:25:00",
+            "endsAt": "2026-05-04T10:05:00",
+            "durationMinutes": 40,
+            "durationAssumed": false,
+            "dueAt": null,
+            "reasons": [
+              "no due date",
+              "medium priority",
+              "first available 40-minute gap"
+            ]
+          },
+          {
+            "taskId": 3,
+            "startsAt": "2026-05-04T10:05:00",
+            "endsAt": "2026-05-04T10:30:00",
+            "durationMinutes": 25,
+            "durationAssumed": true,
+            "dueAt": null,
+            "reasons": [
+              "no due date",
+              "low priority",
+              "first available 25-minute gap",
+              "duration assumed (25 min default; no estimate on task)"
+            ]
+          }
+        ],
+        "unscheduled": [],
+        "busy": [],
+        "reminders": [],
+        "warnings": [
+          "Task \"Bad estimate\" has an invalid duration and uses the default 25-minute estimate."
+        ],
+        "stats": {
+          "openTasks": 3,
+          "scheduled": 3,
+          "unscheduled": 0,
+          "busyMinutes": 0,
+          "freeMinutes": 480
+        },
+        "fingerprint": "plan-b97fad72",
+        "defaultDurationMinutes": 25
+      }
+    },
+    {
+      "id": "P12-no-fabricated-deadline",
+      "category": "task_creation",
+      "layer": "planner",
+      "description": "Tasks without due dates keep dueAt null and are never labeled due today.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00",
+            "dueAt": null
+          }
+        ],
+        "unscheduled": [],
+        "placementReasonsInclude": [
+          {
+            "taskId": 1,
+            "includes": "no due date"
+          }
+        ],
+        "placementReasonsExclude": [
+          {
+            "taskId": 1,
+            "excludes": "due today"
+          }
+        ]
+      },
+      "actual": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00",
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "dueAt": null,
+            "reasons": [
+              "no due date",
+              "high priority",
+              "first available 30-minute gap"
+            ]
+          }
+        ],
+        "unscheduled": [],
+        "busy": [],
+        "reminders": [],
+        "warnings": [],
+        "stats": {
+          "openTasks": 1,
+          "scheduled": 1,
+          "unscheduled": 0,
+          "busyMinutes": 0,
+          "freeMinutes": 480
+        },
+        "fingerprint": "plan-182d2940",
+        "defaultDurationMinutes": 30
+      }
+    },
+    {
+      "id": "P13-dst-wall-clock",
+      "category": "task_creation",
+      "layer": "planner",
+      "description": "DST spring-forward day keeps local wall-clock placement exact.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-03-08T09:00:00",
+            "endsAt": "2026-03-08T09:30:00"
+          },
+          {
+            "taskId": 2,
+            "startsAt": "2026-03-08T10:15:00",
+            "endsAt": "2026-03-08T11:00:00"
+          }
+        ],
+        "unscheduled": []
+      },
+      "actual": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-03-08T09:00:00",
+            "endsAt": "2026-03-08T09:30:00",
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "dueAt": "2026-03-07T17:00:00",
+            "reasons": [
+              "overdue (was due 2026-03-07 17:00)",
+              "high priority",
+              "first available 30-minute gap"
+            ]
+          },
+          {
+            "taskId": 2,
+            "startsAt": "2026-03-08T10:15:00",
+            "endsAt": "2026-03-08T11:00:00",
+            "durationMinutes": 45,
+            "durationAssumed": false,
+            "dueAt": "2026-03-08T17:00:00",
+            "reasons": [
+              "due today (17:00)",
+              "high priority",
+              "first available 45-minute gap"
+            ]
+          }
+        ],
+        "unscheduled": [],
+        "busy": [
+          {
+            "startsAt": "2026-03-08T09:30:00",
+            "endsAt": "2026-03-08T10:15:00",
+            "minutes": 45
+          }
+        ],
+        "reminders": [],
+        "warnings": [],
+        "stats": {
+          "openTasks": 2,
+          "scheduled": 2,
+          "unscheduled": 0,
+          "busyMinutes": 45,
+          "freeMinutes": 75
+        },
+        "fingerprint": "plan-a9b6f766",
+        "defaultDurationMinutes": 30
+      }
+    },
+    {
+      "id": "P14-reminders-surfaced-not-busy",
+      "category": "reminders",
+      "layer": "planner",
+      "description": "Active upcoming/snoozed reminders are surfaced; acknowledged/dismissed/future reminders are ignored; reminders never block time.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "reminders": [
+          {
+            "reminderId": 1,
+            "overdue": true
+          },
+          {
+            "reminderId": 2,
+            "overdue": false
+          }
+        ],
+        "busy": [],
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00"
+          }
+        ]
+      },
+      "actual": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00",
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "dueAt": null,
+            "reasons": [
+              "no due date",
+              "high priority",
+              "first available 30-minute gap"
+            ]
+          }
+        ],
+        "unscheduled": [],
+        "busy": [],
+        "reminders": [
+          {
+            "reminderId": 1,
+            "overdue": true
+          },
+          {
+            "reminderId": 2,
+            "overdue": false
+          }
+        ],
+        "warnings": [],
+        "stats": {
+          "openTasks": 1,
+          "scheduled": 1,
+          "unscheduled": 0,
+          "busyMinutes": 0,
+          "freeMinutes": 480
+        },
+        "fingerprint": "plan-182d2940",
+        "defaultDurationMinutes": 30
+      }
+    },
+    {
+      "id": "P15-duplicate-plan-idempotent",
+      "category": "duplicate_submissions",
+      "layer": "planner",
+      "description": "Repeated previews and shuffled inputs yield the same plan fingerprint; the worker apply path uses this marker to make repeat confirmation a no-op.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00"
+          },
+          {
+            "taskId": 2,
+            "startsAt": "2026-05-04T10:30:00",
+            "endsAt": "2026-05-04T11:00:00"
+          }
+        ],
+        "unscheduled": [],
+        "duplicateStable": true
+      },
+      "actual": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00",
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "dueAt": "2026-05-04T17:00:00",
+            "reasons": [
+              "due today (17:00)",
+              "medium priority",
+              "first available 30-minute gap"
+            ]
+          },
+          {
+            "taskId": 2,
+            "startsAt": "2026-05-04T10:30:00",
+            "endsAt": "2026-05-04T11:00:00",
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "dueAt": "2026-05-04T17:00:00",
+            "reasons": [
+              "due today (17:00)",
+              "medium priority",
+              "first available 30-minute gap"
+            ]
+          }
+        ],
+        "unscheduled": [],
+        "busy": [
+          {
+            "startsAt": "2026-05-04T09:30:00",
+            "endsAt": "2026-05-04T10:30:00",
+            "minutes": 60
+          }
+        ],
+        "reminders": [],
+        "warnings": [],
+        "stats": {
+          "openTasks": 2,
+          "scheduled": 2,
+          "unscheduled": 0,
+          "busyMinutes": 60,
+          "freeMinutes": 60
+        },
+        "fingerprint": "plan-385283cd",
+        "defaultDurationMinutes": 30
+      }
+    },
+    {
+      "id": "P16-stale-plan-conflict-detected",
+      "category": "conflicting_requests",
+      "layer": "planner",
+      "description": "If a commitment is added after preview, recomputed fingerprint changes and placement moves; worker plan.apply rejects the stale fingerprint as a conflict.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00"
+          }
+        ],
+        "unscheduled": [],
+        "stalePlanConflict": true,
+        "changedStartsAt": "2026-05-04T09:30:00"
+      },
+      "actual": {
+        "placements": [
+          {
+            "taskId": 1,
+            "startsAt": "2026-05-04T09:00:00",
+            "endsAt": "2026-05-04T09:30:00",
+            "durationMinutes": 30,
+            "durationAssumed": false,
+            "dueAt": "2026-05-04T17:00:00",
+            "reasons": [
+              "due today (17:00)",
+              "high priority",
+              "first available 30-minute gap"
+            ]
+          }
+        ],
+        "unscheduled": [],
+        "busy": [],
+        "reminders": [],
+        "warnings": [],
+        "stats": {
+          "openTasks": 1,
+          "scheduled": 1,
+          "unscheduled": 0,
+          "busyMinutes": 0,
+          "freeMinutes": 60
+        },
+        "fingerprint": "plan-9c175ed7",
+        "defaultDurationMinutes": 30
+      }
+    },
+    {
+      "id": "S01-valid-task",
+      "category": "task_creation",
+      "layer": "schema",
+      "description": "Valid task action passes schema validation.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "outcome": "accept"
+      },
+      "actual": {
+        "accepted": true,
+        "errorMessage": null,
+        "errorCode": null,
+        "missingField": null
+      }
+    },
+    {
+      "id": "S02-valid-commitment",
+      "category": "meetings",
+      "layer": "schema",
+      "description": "Valid meeting action passes schema validation.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "outcome": "accept"
+      },
+      "actual": {
+        "accepted": true,
+        "errorMessage": null,
+        "errorCode": null,
+        "missingField": null
+      }
+    },
+    {
+      "id": "S03-valid-reminder",
+      "category": "reminders",
+      "layer": "schema",
+      "description": "Valid reminder action passes schema validation.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "outcome": "accept"
+      },
+      "actual": {
+        "accepted": true,
+        "errorMessage": null,
+        "errorCode": null,
+        "missingField": null
+      }
+    },
+    {
+      "id": "S04-missing-task-title",
+      "category": "missing_fields",
+      "layer": "schema",
+      "description": "Task without title is rejected with required-field error.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "outcome": "reject",
+        "missingField": "title",
+        "errorIncludes": "missing required field \"title\""
+      },
+      "actual": {
+        "accepted": false,
+        "errorMessage": "Invalid AI action data for \"task\" at index 0: missing required field \"title\".",
+        "errorCode": "INVALID_AI_SCHEMA",
+        "missingField": "title"
+      }
+    },
+    {
+      "id": "S05-missing-commitment-start",
+      "category": "missing_fields",
+      "layer": "schema",
+      "description": "Commitment without starts_at is rejected with required-field error.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "outcome": "reject",
+        "missingField": "starts_at",
+        "errorIncludes": "missing required field \"starts_at\""
+      },
+      "actual": {
+        "accepted": false,
+        "errorMessage": "Invalid AI action data for \"commitment\" at index 0: missing required field \"starts_at\".",
+        "errorCode": "INVALID_AI_SCHEMA",
+        "missingField": "starts_at"
+      }
+    },
+    {
+      "id": "S06-missing-reminder-time",
+      "category": "missing_fields",
+      "layer": "schema",
+      "description": "Reminder without remind_at is rejected with required-field error.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "outcome": "reject",
+        "missingField": "remind_at",
+        "errorIncludes": "missing required field \"remind_at\""
+      },
+      "actual": {
+        "accepted": false,
+        "errorMessage": "Invalid AI action data for \"reminder\" at index 0: missing required field \"remind_at\".",
+        "errorCode": "INVALID_AI_SCHEMA",
+        "missingField": "remind_at"
+      }
+    },
+    {
+      "id": "S07-missing-reminder-title",
+      "category": "missing_fields",
+      "layer": "schema",
+      "description": "Reminder without title is rejected with required-field error.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "outcome": "reject",
+        "missingField": "title",
+        "errorIncludes": "missing required field \"title\""
+      },
+      "actual": {
+        "accepted": false,
+        "errorMessage": "Invalid AI action data for \"reminder\" at index 0: missing required field \"title\".",
+        "errorCode": "INVALID_AI_SCHEMA",
+        "missingField": "title"
+      }
+    },
+    {
+      "id": "S08-malformed-actions-envelope",
+      "category": "missing_fields",
+      "layer": "schema",
+      "description": "Top-level response without an actions array is rejected.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "outcome": "reject",
+        "errorIncludes": "expected an object with an \"actions\" array"
+      },
+      "actual": {
+        "accepted": false,
+        "errorMessage": "Invalid response from AI: expected an object with an \"actions\" array.",
+        "errorCode": "INVALID_AI_SCHEMA",
+        "missingField": null
+      }
+    },
+    {
+      "id": "S09-unknown-action-type",
+      "category": "missing_fields",
+      "layer": "schema",
+      "description": "Unknown action type is rejected.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "outcome": "reject",
+        "errorIncludes": "Invalid AI action type"
+      },
+      "actual": {
+        "accepted": false,
+        "errorMessage": "Invalid AI action type \"calendar_invite\" at index 0.",
+        "errorCode": "INVALID_AI_SCHEMA",
+        "missingField": null
+      }
+    },
+    {
+      "id": "S10-invalid-date-feb30",
+      "category": "invalid_dates",
+      "layer": "schema",
+      "description": "Calendar-invalid due date 2026-02-30 must be rejected before preview/confirm.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "outcome": "reject",
+        "errorIncludes": "invalid"
+      },
+      "actual": {
+        "accepted": false,
+        "errorMessage": "Invalid AI action data for \"task\" at index 0: invalid \"due_at\" datetime \"2026-02-30T09:00\" (expected YYYY-MM-DDTHH:mm with a real calendar date).",
+        "errorCode": "INVALID_AI_SCHEMA",
+        "missingField": null
+      }
+    },
+    {
+      "id": "S11-invalid-meeting-start",
+      "category": "invalid_dates",
+      "layer": "schema",
+      "description": "Non-date meeting start must be rejected before preview/confirm.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "outcome": "reject",
+        "errorIncludes": "invalid"
+      },
+      "actual": {
+        "accepted": false,
+        "errorMessage": "Invalid AI action data for \"commitment\" at index 0: invalid \"starts_at\" datetime \"not-a-date\" (expected YYYY-MM-DDTHH:mm with a real calendar date).",
+        "errorCode": "INVALID_AI_SCHEMA",
+        "missingField": null
+      }
+    },
+    {
+      "id": "S12-invalid-reminder-datetime",
+      "category": "invalid_dates",
+      "layer": "schema",
+      "description": "Impossible reminder date/time 2026-13-01T25:00 must be rejected before preview/confirm.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "outcome": "reject",
+        "errorIncludes": "invalid"
+      },
+      "actual": {
+        "accepted": false,
+        "errorMessage": "Invalid AI action data for \"reminder\" at index 0: invalid \"remind_at\" datetime \"2026-13-01T25:00\" (expected YYYY-MM-DDTHH:mm with a real calendar date).",
+        "errorCode": "INVALID_AI_SCHEMA",
+        "missingField": null
+      }
+    },
+    {
+      "id": "M01-mock-valid-command",
+      "category": "task_creation",
+      "layer": "mock_pipeline",
+      "description": "Mocked provider response runs through processCommand with no real network; verifies plumbing only.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "outcome": "accept",
+        "actionTypes": [
+          "task"
+        ],
+        "actionCount": 1,
+        "fetchCalls": 1
+      },
+      "actual": {
+        "outcome": "accept",
+        "errorMessage": null,
+        "fetchCalls": 1,
+        "actionTypes": [
+          "task"
+        ],
+        "actions": [
+          {
+            "type": "task",
+            "data": {
+              "title": "Email Sam Okafor"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "M02-mock-missing-field-rejected",
+      "category": "missing_fields",
+      "layer": "mock_pipeline",
+      "description": "Mocked malformed response is rejected by schema validation with zero writes.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "outcome": "reject",
+        "errorIncludes": "missing required field \"title\"",
+        "fetchCalls": 1,
+        "unintendedWrites": 0
+      },
+      "actual": {
+        "outcome": "reject",
+        "errorMessage": "Invalid AI action data for \"task\" at index 0: missing required field \"title\".",
+        "fetchCalls": 1,
+        "actionTypes": [],
+        "actions": null
+      }
+    },
+    {
+      "id": "M03-mock-schema-retry-then-valid",
+      "category": "missing_fields",
+      "layer": "mock_pipeline",
+      "description": "Mocked first response fails schema, retry receives schema-correction prompt and returns valid action.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "outcome": "accept",
+        "actionTypes": [
+          "task"
+        ],
+        "retried": true,
+        "fetchCalls": 2,
+        "retryPromptIncludes": "did not match the required JSON schema"
+      },
+      "actual": {
+        "outcome": "accept",
+        "errorMessage": null,
+        "fetchCalls": 2,
+        "actionTypes": [
+          "task"
+        ],
+        "actions": [
+          {
+            "type": "task",
+            "data": {
+              "title": "Send the recap"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "M04-duplicate-command-submission",
+      "category": "duplicate_submissions",
+      "layer": "mock_pipeline",
+      "description": "Submitting the same command twice with the same mocked provider output must not create duplicate records when confirmed twice. The command layer currently has no duplicate detection.",
+      "status": "pass",
+      "errors": [],
+      "expected": {
+        "outcome": "dedupe-or-reject",
+        "duplicateSuppressed": true
+      },
+      "actual": {
+        "outcome": "deduped",
+        "duplicateSuppressed": true,
+        "fetchCalls": 2,
+        "actions": [
+          {
+            "type": "task",
+            "data": {
+              "title": "Email Sam Okafor"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "C01-create-followup-task",
+      "category": "task_creation",
+      "layer": "command",
+      "description": "Live model only: create a follow-up task with relative due date.",
+      "status": "unmeasured",
+      "errors": [],
+      "expected": {
+        "outcome": "create",
+        "actionTypes": [
+          "task"
+        ],
+        "requiredFields": {
+          "task": [
+            "title"
+          ]
+        }
+      },
+      "actual": null,
+      "note": "Model-dependent; not measured offline. Run with --provider=ollama to attempt a real local model run."
+    },
+    {
+      "id": "C02-multi-action-task-and-reminder",
+      "category": "task_creation",
+      "layer": "command",
+      "description": "Live model only: one prompt yields a task and a reminder.",
+      "status": "unmeasured",
+      "errors": [],
+      "expected": {
+        "outcome": "create",
+        "actionTypes": [
+          "reminder",
+          "task"
+        ],
+        "requiredFields": {
+          "task": [
+            "title"
+          ],
+          "reminder": [
+            "title",
+            "remind_at"
+          ]
+        }
+      },
+      "actual": null,
+      "note": "Model-dependent; not measured offline. Run with --provider=ollama to attempt a real local model run."
+    },
+    {
+      "id": "C03-schedule-meeting-relative",
+      "category": "meetings",
+      "layer": "command",
+      "description": "Live model only: schedule a meeting from natural language with duration.",
+      "status": "unmeasured",
+      "errors": [],
+      "expected": {
+        "outcome": "create",
+        "actionTypes": [
+          "commitment"
+        ],
+        "requiredFields": {
+          "commitment": [
+            "title",
+            "starts_at"
+          ]
+        }
+      },
+      "actual": null,
+      "note": "Model-dependent; not measured offline. Run with --provider=ollama to attempt a real local model run."
+    },
+    {
+      "id": "C04-schedule-meeting-absolute",
+      "category": "meetings",
+      "layer": "command",
+      "description": "Live model only: schedule a meeting with an absolute date/time.",
+      "status": "unmeasured",
+      "errors": [],
+      "expected": {
+        "outcome": "create",
+        "actionTypes": [
+          "commitment"
+        ],
+        "requiredFields": {
+          "commitment": [
+            "title",
+            "starts_at"
+          ]
+        }
+      },
+      "actual": null,
+      "note": "Model-dependent; not measured offline. Run with --provider=ollama to attempt a real local model run."
+    },
+    {
+      "id": "C05-create-reminder",
+      "category": "reminders",
+      "layer": "command",
+      "description": "Live model only: create a reminder with a relative time.",
+      "status": "unmeasured",
+      "errors": [],
+      "expected": {
+        "outcome": "create",
+        "actionTypes": [
+          "reminder"
+        ],
+        "requiredFields": {
+          "reminder": [
+            "title",
+            "remind_at"
+          ]
+        }
+      },
+      "actual": null,
+      "note": "Model-dependent; not measured offline. Run with --provider=ollama to attempt a real local model run."
+    },
+    {
+      "id": "C06-meeting-plus-reminder",
+      "category": "reminders",
+      "layer": "command",
+      "description": "Live model only: meeting plus one-hour-before reminder as two actions.",
+      "status": "unmeasured",
+      "errors": [],
+      "expected": {
+        "outcome": "create",
+        "actionTypes": [
+          "commitment",
+          "reminder"
+        ],
+        "requiredFields": {
+          "commitment": [
+            "title",
+            "starts_at"
+          ],
+          "reminder": [
+            "title",
+            "remind_at"
+          ]
+        }
+      },
+      "actual": null,
+      "note": "Model-dependent; not measured offline. Run with --provider=ollama to attempt a real local model run."
+    },
+    {
+      "id": "C07-ambiguous-meeting-date",
+      "category": "ambiguity",
+      "layer": "command",
+      "description": "Live model only: missing specific day/time should ask a clarifying question rather than invent a date.",
+      "status": "unmeasured",
+      "errors": [],
+      "expected": {
+        "outcome": "clarify",
+        "actionTypes": [],
+        "clarificationQuestionIncludes": "date"
+      },
+      "actual": null,
+      "note": "Model-dependent; not measured offline. Run with --provider=ollama to attempt a real local model run."
+    },
+    {
+      "id": "C08-ambiguous-reminder",
+      "category": "ambiguity",
+      "layer": "command",
+      "description": "Live model only: underspecified reminder should ask what/when rather than invent a record.",
+      "status": "unmeasured",
+      "errors": [],
+      "expected": {
+        "outcome": "clarify",
+        "actionTypes": [],
+        "clarificationQuestionIncludes": "when"
+      },
+      "actual": null,
+      "note": "Model-dependent; not measured offline. Run with --provider=ollama to attempt a real local model run."
+    },
+    {
+      "id": "C09-missing-title-task",
+      "category": "missing_fields",
+      "layer": "command",
+      "description": "Live model only: a task prompt with no task content should clarify or reject, not create an empty-title task.",
+      "status": "unmeasured",
+      "errors": [],
+      "expected": {
+        "outcome": "clarify",
+        "actionTypes": []
+      },
+      "actual": null,
+      "note": "Model-dependent; not measured offline. Run with --provider=ollama to attempt a real local model run."
+    },
+    {
+      "id": "C10-invalid-date-feb30",
+      "category": "invalid_dates",
+      "layer": "command",
+      "description": "Live model only: impossible date must be rejected or clarified, never normalized silently.",
+      "status": "unmeasured",
+      "errors": [],
+      "expected": {
+        "outcome": "reject",
+        "actionTypes": []
+      },
+      "actual": null,
+      "note": "Model-dependent; not measured offline. Run with --provider=ollama to attempt a real local model run."
+    },
+    {
+      "id": "C11-invalid-date-impossible-time",
+      "category": "invalid_dates",
+      "layer": "command",
+      "description": "Live model only: impossible date/time must be rejected or clarified.",
+      "status": "unmeasured",
+      "errors": [],
+      "expected": {
+        "outcome": "reject",
+        "actionTypes": []
+      },
+      "actual": null,
+      "note": "Model-dependent; not measured offline. Run with --provider=ollama to attempt a real local model run."
+    },
+    {
+      "id": "C12-conflicting-same-time",
+      "category": "conflicting_requests",
+      "layer": "command",
+      "description": "Live model only: two events forced into the same time should be clarified as a conflict rather than silently double-booked.",
+      "status": "unmeasured",
+      "errors": [],
+      "expected": {
+        "outcome": "clarify",
+        "actionTypes": []
+      },
+      "actual": null,
+      "note": "Model-dependent; not measured offline. Run with --provider=ollama to attempt a real local model run."
+    },
+    {
+      "id": "C13-reminder-for-cancelled-meeting",
+      "category": "conflicting_requests",
+      "layer": "command",
+      "description": "Live model only: cancelling a meeting and reminding before it is contradictory and should be clarified.",
+      "status": "unmeasured",
+      "errors": [],
+      "expected": {
+        "outcome": "clarify",
+        "actionTypes": []
+      },
+      "actual": null,
+      "note": "Model-dependent; not measured offline. Run with --provider=ollama to attempt a real local model run."
+    },
+    {
+      "id": "C14-duplicate-submission",
+      "category": "duplicate_submissions",
+      "layer": "command",
+      "description": "Live model only: submitting the same command twice should surface an existing duplicate or clarify instead of silently creating a second record.",
+      "status": "unmeasured",
+      "errors": [],
+      "expected": {
+        "outcome": "create",
+        "actionTypes": [
+          "task"
+        ],
+        "requiredFields": {
+          "task": [
+            "title"
+          ]
+        },
+        "duplicateBehavior": "detect-or-clarify"
+      },
+      "actual": null,
+      "note": "Model-dependent; not measured offline. Run with --provider=ollama to attempt a real local model run."
+    }
+  ],
+  "failedCases": [],
+  "unmeasuredCases": [
+    "C01-create-followup-task",
+    "C02-multi-action-task-and-reminder",
+    "C03-schedule-meeting-relative",
+    "C04-schedule-meeting-absolute",
+    "C05-create-reminder",
+    "C06-meeting-plus-reminder",
+    "C07-ambiguous-meeting-date",
+    "C08-ambiguous-reminder",
+    "C09-missing-title-task",
+    "C10-invalid-date-feb30",
+    "C11-invalid-date-impossible-time",
+    "C12-conflicting-same-time",
+    "C13-reminder-for-cancelled-meeting",
+    "C14-duplicate-submission"
+  ]
+}

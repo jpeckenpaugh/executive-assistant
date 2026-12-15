@@ -9,7 +9,25 @@ const SCHEMAS = {
   inbox_items: `{ content (required string) }`
 };
 
-export async function generateBulkItems(type, prompt, count) {
+function schemaError(message) {
+  const err = new Error(message);
+  err.code = 'INVALID_AI_SCHEMA';
+  return err;
+}
+
+export function validateGeneratedResponse(response) {
+  if (!response || typeof response !== 'object' || Array.isArray(response) || !Array.isArray(response.items)) {
+    throw schemaError('Invalid response from AI: expected an object with an "items" array.');
+  }
+  response.items.forEach((item, index) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      throw schemaError(`Invalid generated item at index ${index}: expected an object.`);
+    }
+  });
+  return response;
+}
+
+export async function generateBulkItems(type, prompt, count, options = {}) {
   const schema = SCHEMAS[type];
   if (!schema) {
     throw new Error(`Unsupported entity type: ${type}`);
@@ -22,12 +40,13 @@ Ensure all required fields are present and correctly formatted. Return ONLY vali
   const userPrompt = prompt || `Generate ${count} realistic sample ${type}`;
   const response = await completeJson({
     prompt: userPrompt,
-    systemInstruction
+    systemInstruction,
+    config: options.config,
+    maxRetries: options.maxRetries,
+    signal: options.signal,
+    timeoutMs: options.timeoutMs,
+    validate: validateGeneratedResponse
   });
-
-  if (!response || !Array.isArray(response.items)) {
-    throw new Error('Invalid response from AI: expected an object with an "items" array.');
-  }
 
   return response.items;
 }

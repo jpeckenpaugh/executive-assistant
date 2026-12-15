@@ -1,0 +1,13 @@
+{
+  "name": "executive-assistant-browser-tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Playwright browser regression suite for the packaged Executive Assistant browser workspace.",
+  "scripts": {
+    "test:browser": "playwright test --config tests/browser/playwright.config.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}

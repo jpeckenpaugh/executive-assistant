@@ -33,7 +33,132 @@ const SINGULAR_LABELS = {
   inbox: 'Inbox Item'
 };
 
-export async function processCommand(userPrompt) {
+const REQUIRED_FIELDS = {
+  tasks: ['title'],
+  commitments: ['title', 'starts_at'],
+  contacts: ['name'],
+  notes: ['content'],
+  reminders: ['title', 'remind_at'],
+  inbox_items: ['content']
+};
+
+const DATE_FIELDS = ['due_at', 'starts_at', 'remind_at', 'recurrence_until'];
+const DEFAULT_DUPLICATE_WINDOW_MS = 5000;
+const recentProposalActions = new Map();
+
+function schemaError(message) {
+  const err = new Error(message);
+  err.code = 'INVALID_AI_SCHEMA';
+  return err;
+}
+
+function isValidCalendarDateTime(value) {
+  if (typeof value !== 'string') return false;
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  const second = match[6] !== undefined ? Number(match[6]) : 0;
+  if (month < 1 || month > 12) return false;
+  if (day < 1 || day > 31) return false;
+  if (hour > 23 || minute > 59 || second > 59) return false;
+  const date = new Date(0);
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCFullYear(year, month - 1, day);
+  return date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day;
+}
+
+export function validateCommandResponse(response) {
+  if (!response || typeof response !== 'object' || Array.isArray(response) || !Array.isArray(response.actions)) {
+    throw schemaError('Invalid response from AI: expected an object with an "actions" array.');
+  }
+  response.actions.forEach((action, index) => {
+    if (!action || typeof action !== 'object' || Array.isArray(action)) {
+      throw schemaError(`Invalid AI action at index ${index}: expected an object with "type" and "data".`);
+    }
+    const type = typeof action.type === 'string' ? action.type.trim().toLowerCase() : '';
+    if (!type || !Object.prototype.hasOwnProperty.call(TYPE_MAP, type)) {
+      throw schemaError(`Invalid AI action type "${action.type}" at index ${index}.`);
+    }
+    if (!action.data || typeof action.data !== 'object' || Array.isArray(action.data)) {
+      throw schemaError(`Invalid AI action data for "${action.type}" at index ${index}: expected an object.`);
+    }
+    const targetType = TYPE_MAP[type];
+    const required = REQUIRED_FIELDS[targetType] || [];
+    for (const field of required) {
+      const value = action.data[field];
+      if (typeof value !== 'string' || !value.trim()) {
+        throw schemaError(`Invalid AI action data for "${action.type}" at index ${index}: missing required field "${field}".`);
+      }
+    }
+    for (const field of DATE_FIELDS) {
+      if (!Object.prototype.hasOwnProperty.call(action.data, field)) continue;
+      const value = action.data[field];
+      if (typeof value !== 'string') {
+        throw schemaError(`Invalid AI action data for "${action.type}" at index ${index}: invalid "${field}" datetime; expected a YYYY-MM-DDTHH:mm string.`);
+      }
+      if (value === '') continue;
+      if (!isValidCalendarDateTime(value)) {
+        throw schemaError(`Invalid AI action data for "${action.type}" at index ${index}: invalid "${field}" datetime "${value}" (expected YYYY-MM-DDTHH:mm with a real calendar date).`);
+      }
+    }
+  });
+  return response;
+}
+
+function stableStringify(value) {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  const keys = Object.keys(value).sort();
+  return `{${keys.map(key => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(',')}}`;
+}
+
+function normalizePrompt(prompt) {
+  return String(prompt ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+export function clearDuplicateProposalCache() {
+  recentProposalActions.clear();
+}
+
+export function resetProcessCommandCache() {
+  clearDuplicateProposalCache();
+}
+
+function filterRecentDuplicateActions(userPrompt, actions, windowMs) {
+  const ttl = windowMs === undefined ? DEFAULT_DUPLICATE_WINDOW_MS : Number(windowMs);
+  if (!Number.isFinite(ttl) || ttl <= 0) return actions;
+  const now = Date.now();
+  for (const [key, expiresAt] of recentProposalActions) {
+    if (expiresAt <= now) recentProposalActions.delete(key);
+  }
+  const normalizedPrompt = normalizePrompt(userPrompt);
+  const prefix = `${normalizedPrompt}\u0000`;
+  // Only treat consecutive submissions of the same prompt as potential
+  // duplicate proposals; moving to a different command starts a fresh window.
+  for (const key of Array.from(recentProposalActions.keys())) {
+    if (!key.startsWith(prefix)) recentProposalActions.delete(key);
+  }
+  const fresh = [];
+  const freshKeys = [];
+  for (const action of actions) {
+    const key = prefix + stableStringify(action);
+    if (recentProposalActions.has(key)) continue;
+    fresh.push(action);
+    freshKeys.push(key);
+  }
+  for (const key of freshKeys) {
+    recentProposalActions.set(key, now + ttl);
+  }
+  return fresh;
+}
+
+export async function processCommand(userPrompt, options = {}) {
   if (!userPrompt || !userPrompt.trim()) {
     throw new Error('Command prompt cannot be empty.');
   }
@@ -63,14 +188,15 @@ Rules:
 
   const response = await completeJson({
     prompt: userPrompt,
-    systemInstruction
+    systemInstruction,
+    config: options.config,
+    maxRetries: options.maxRetries,
+    signal: options.signal,
+    timeoutMs: options.timeoutMs,
+    validate: validateCommandResponse
   });
 
-  if (!response || !Array.isArray(response.actions)) {
-    throw new Error('Invalid response from AI: expected an object with an "actions" array.');
-  }
-
-  return response.actions;
+  return filterRecentDuplicateActions(userPrompt, response.actions, options.duplicateWindowMs);
 }
 
 export function showCommandPreviewModal(actions, onComplete) {
@@ -152,6 +278,9 @@ export function showCommandPreviewModal(actions, onComplete) {
 
   const closeModal = () => {
     modalEl.remove();
+    // Closing (cancel or completed confirm) ends the duplicate-proposal window
+    // so the user can intentionally run the same command again.
+    resetProcessCommandCache();
   };
 
   modalEl.querySelectorAll('[data-bs-dismiss="modal"]').forEach(btn => {
@@ -171,12 +300,15 @@ export function showCommandPreviewModal(actions, onComplete) {
     cb.addEventListener('change', updateCheckedState);
   });
 
+  let executed = false;
   confirmBtn.addEventListener('click', async () => {
+    if (executed) return;
     const selectedIndices = Array.from(listEl.querySelectorAll('.ai-command-action-cb:checked'))
       .map(cb => parseInt(cb.dataset.index, 10));
 
     if (selectedIndices.length === 0) return;
 
+    executed = true;
     confirmBtn.disabled = true;
     statusEl.className = 'alert alert-info mb-3';
     statusEl.textContent = `Executing ${selectedIndices.length} action(s)...`;
@@ -195,7 +327,7 @@ export function showCommandPreviewModal(actions, onComplete) {
     } catch (err) {
       statusEl.className = 'alert alert-danger mb-3';
       statusEl.textContent = `Execution failed: ${err.message}`;
-      confirmBtn.disabled = false;
+      confirmBtn.disabled = true;
     }
   });
 }

@@ -10,3 +10,31 @@ body { color:var(--ink); background:var(--mist); }
 .eyebrow { color:var(--accent); font-size:.78rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
 .badge-soft { background:#e8f0fc; color:#234d87; }
 .workspace { font-size:.82rem; color:#667085; }
+
+/* Explainable daily planner preview modal */
+body.plan-modal-open { overflow:hidden; }
+.plan-modal { position:fixed; inset:0; z-index:1050; display:flex; align-items:center; justify-content:center; padding:1rem; background:rgb(15 23 42 / 55%); }
+.plan-dialog { display:flex; flex-direction:column; width:min(720px,100%); max-height:min(90vh,900px); background:var(--surface); border-radius:16px; box-shadow:0 18px 50px rgb(15 23 42 / 28%); outline:none; overflow:hidden; }
+.plan-modal-header { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; padding:1rem 1.25rem; border-bottom:1px solid #edf1f6; }
+.plan-modal-body { padding:1rem 1.25rem; overflow-y:auto; overscroll-behavior:contain; }
+.plan-modal-footer { display:flex; justify-content:flex-end; gap:.5rem; padding:.75rem 1.25rem; border-top:1px solid #edf1f6; background:var(--mist); }
+.plan-modal-footer .btn { min-height:44px; min-width:110px; }
+.plan-modal-header .btn-close { min-width:44px; min-height:44px; }
+.plan-meta,.plan-summary { color:#475467; font-size:.9rem; margin-bottom:.5rem; }
+.plan-section { margin-top:1rem; }
+.plan-section h3 { margin-bottom:.5rem; }
+.plan-list { list-style:none; padding:0; margin:0; }
+.plan-list > li { border-bottom:1px solid #edf1f6; padding:.6rem 0; }
+.plan-list > li:last-child { border-bottom:0; }
+.plan-placements { counter-reset:plan-slot; }
+.plan-placements > li::before { counter-increment:plan-slot; content:counter(plan-slot) ". "; color:#667085; font-weight:600; }
+.plan-entry-head { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .5rem; }
+.plan-time { display:inline-block; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; margin-right:.35rem; }
+.plan-badge-assumed { background:#fff4e5; color:#8a4b00; border:1px solid #f3d19e; }
+.plan-reasons { margin:.35rem 0 0 1.1rem; padding:0; color:#667085; font-size:.88rem; }
+.plan-unscheduled-reason { margin-top:.25rem; color:#667085; font-size:.9rem; }
+@media (max-width:576px) {
+  .plan-modal { padding:.5rem; align-items:flex-end; }
+  .plan-dialog { max-height:94vh; border-radius:16px 16px 0 0; }
+  .plan-modal-footer .btn { flex:1 1 0; }
+}

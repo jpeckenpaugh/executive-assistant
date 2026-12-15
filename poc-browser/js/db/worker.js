@@ -131,6 +131,74 @@ register('records.save',({type,id,data})=>save(type,id,data),true);
 register('records.action',({type,id,name,data})=>action(type,id,name,data),true);
 register('search',({q='',type=''})=>{ const term=String(q).trim(); const allowed=type ? [type==='inbox'?'inbox_items':`${type}s`] : [...types]; if(!term)return []; const columns={tasks:['title','description'],commitments:['title','location','notes'],contacts:['name','email','organization','relationship_context'],notes:['title','content'],reminders:['title'],inbox_items:['content']}; const output=[]; for(const item of allowed){ if(!types.has(item))throw new Error('Invalid search type'); const clause=columns[item].map(c=>`lower(${c}) LIKE lower(?)`).join(' OR '); for(const row of rows(`SELECT * FROM ${item} WHERE ${clause}`,columns[item].map(()=>`%${term}%`))) output.push({type:typeLabel[item],id:row.id,title:row.title||row.name||row.content}); } return output; });
 
+/* Explainable daily planner: preview is read-only; apply revalidates and is idempotent per plan/task marker in commitment notes. */
+function planMarker(fingerprint,taskId) { return `EA-PLAN:${fingerprint}:TASK:${taskId}`; }
+function findPlanBlocks(fingerprint,taskId) { return rows("SELECT c.* FROM commitments c JOIN task_commitments tc ON tc.commitment_id=c.id WHERE tc.task_id=? AND instr(c.notes,?)>0 ORDER BY c.id",[taskId,planMarker(fingerprint,taskId)]); }
+register('plan.preview',async (payload={})=>{ const {planDay}=await import('../planner.js'); const now=payload.now||localStamp(); const commitments=rows("SELECT * FROM commitments WHERE status='scheduled'"); const tasks=rows("SELECT * FROM tasks WHERE status='open'"); const reminders=rows("SELECT * FROM reminders WHERE status IN ('upcoming','snoozed')"); return planDay({now,date:payload.date,timeZone:payload.timeZone,workingHours:payload.workingHours,defaultDurationMinutes:payload.defaultDurationMinutes,commitments,tasks,reminders}); });
+register('plan.apply',async (payload={})=>{
+  const {planDay,planFingerprint,localStampToEpochMinutes}=await import('../planner.js');
+  const plan=payload.plan||payload;
+  if(!plan||typeof plan!=='object')throw new Error('A plan preview is required');
+  const fingerprint=String(plan.fingerprint||'').trim();
+  if(!fingerprint)throw new Error('Plan fingerprint is required; preview the plan again');
+  const requested=Array.isArray(plan.placements)?plan.placements:[];
+  if(!requested.length)return {status:'no-op',planId:fingerprint,created:[],skipped:[],message:'No scheduled placements to apply.'};
+  const requestedByTask=new Map();
+  for(const placement of requested){ const taskId=Number(placement.taskId); if(!Number.isInteger(taskId))throw new Error('Invalid task id in plan placement'); if(requestedByTask.has(taskId))throw new Error('Plan contains duplicate placements for the same task'); requestedByTask.set(taskId,placement); }
+  const existingByTask=new Map();
+  for(const taskId of requestedByTask.keys()){ const blocks=findPlanBlocks(fingerprint,taskId); if(blocks.length)existingByTask.set(taskId,blocks[0]); }
+  const skippedList=()=>[...existingByTask.entries()].map(([taskId,block])=>({taskId,commitmentId:block.id,startsAt:block.starts_at,durationMinutes:block.duration_minutes}));
+  if(existingByTask.size===requestedByTask.size)return {status:'already-applied',planId:fingerprint,created:[],skipped:skippedList(),message:'This plan was already applied; no duplicate focus blocks were created.'};
+  const allScheduled=rows("SELECT * FROM commitments WHERE status='scheduled'");
+  const markerPrefix=`EA-PLAN:${fingerprint}:`;
+  const otherCommitments=allScheduled.filter(c=>!String(c.notes||'').includes(markerPrefix));
+  const openTasks=rows("SELECT * FROM tasks WHERE status='open'");
+  const reminders=rows("SELECT * FROM reminders WHERE status IN ('upcoming','snoozed')");
+  const recomputed=planDay({now:plan.now,date:plan.date,timeZone:plan.timeZone,workingHours:plan.workingHours,defaultDurationMinutes:plan.defaultDurationMinutes,commitments:otherCommitments,tasks:openTasks,reminders});
+  if(planFingerprint(recomputed)!==fingerprint)throw new Error('Plan conflict: the workspace changed since preview. Review a fresh plan before applying.');
+  const taskById=new Map(rows('SELECT * FROM tasks').map(t=>[t.id,t]));
+  const computedByTask=new Map(recomputed.placements.map(p=>[p.taskId,p]));
+  for(const taskId of requestedByTask.keys()){
+    const task=taskById.get(taskId);
+    if(!task)throw new Error(`Plan conflict: task #${taskId} no longer exists.`);
+    if(task.status!=='open')throw new Error(`Plan conflict: task "${task.title}" is no longer open.`);
+    const wanted=requestedByTask.get(taskId), computed=computedByTask.get(taskId);
+    if(!computed)throw new Error(`Plan conflict: task "${task.title}" is no longer schedulable.`);
+    if(wanted.startsAt!==computed.startsAt||wanted.endsAt!==computed.endsAt||Number(wanted.durationMinutes)!==computed.durationMinutes)throw new Error(`Plan conflict: placement for "${task.title}" does not match the current plan.`);
+  }
+  const existingIds=new Set([...existingByTask.values()].map(block=>block.id));
+  const occupied=[];
+  for(const commitment of allScheduled){
+    if(existingIds.has(commitment.id))continue;
+    const duration=Number(commitment.duration_minutes);
+    if(!Number.isInteger(duration)||duration<=0)continue;
+    try { const start=localStampToEpochMinutes(commitment.starts_at); occupied.push({start,end:start+duration,commitment}); } catch {}
+  }
+  const proposals=[];
+  for(const taskId of requestedByTask.keys()){
+    const computed=computedByTask.get(taskId);
+    const start=localStampToEpochMinutes(computed.startsAt), end=localStampToEpochMinutes(computed.endsAt);
+    if(!(end>start))throw new Error('Invalid plan placement duration');
+    for(const interval of occupied)if(start<interval.end&&interval.start<end)throw new Error(`Plan conflict: "${computed.taskTitle}" overlaps existing commitment "${interval.commitment.title}" at ${String(interval.commitment.starts_at).slice(11,16)}.`);
+    for(const other of proposals)if(start<other.end&&other.start<end)throw new Error(`Plan conflict: "${computed.taskTitle}" overlaps "${other.title}" in this plan.`);
+    proposals.push({taskId,start,end,title:computed.taskTitle,computed});
+  }
+  const stamp=localStamp(), created=[];
+  for(const proposal of proposals){
+    if(existingByTask.has(proposal.taskId))continue;
+    const task=taskById.get(proposal.taskId), computed=proposal.computed;
+    const title=`Focus: ${task.title}`.slice(0,200);
+    const notes=`${planMarker(fingerprint,proposal.taskId)} | Focus block from Explainable daily planner for task #${task.id}. ${computed.explanation}`;
+    run("INSERT INTO commitments (title,kind,starts_at,duration_minutes,location,attendees,notes,status,is_sample,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",[title,'other',computed.startsAt,computed.durationMinutes,'','',notes,'scheduled',0,stamp,stamp]);
+    const commitmentId=one('SELECT last_insert_rowid() AS id').id;
+    run('INSERT INTO task_commitments (task_id,commitment_id) VALUES (?,?)',[task.id,commitmentId]);
+    created.push(record('commitments',commitmentId));
+  }
+  const skipped=skippedList();
+  const message=created.length?`Applied plan: created ${created.length} focus block${created.length===1?'':'s'}${skipped.length?`; skipped ${skipped.length} already-applied block${skipped.length===1?'':'s'}`:''}. Existing commitments and tasks were left unchanged.`:'This plan was already applied; no duplicate focus blocks were created.';
+  return {status:created.length?'applied':'already-applied',planId:fingerprint,created,skipped,message};
+},true);
+
 function save(type,id,data) {
   const now=localStamp(); table(type); const update=Boolean(id); if(update) record(type,id);
   if(type==='tasks') { const values=[mustText(data.title,'Title'),String(data.description||''),choice(data.priority||'medium',['low','medium','high'],'priority'),data.due_at||null,choice(data.recurrence||'none',['none','daily','weekly','monthly'],'recurrence'),data.recurrence_until||null,now]; if(update) run('UPDATE tasks SET title=?,description=?,priority=?,due_at=?,recurrence=?,recurrence_until=?,updated_at=? WHERE id=?',[...values,id]); else {run('INSERT INTO tasks (title,description,priority,due_at,recurrence,recurrence_until,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)',[...values,now]);id=one('SELECT last_insert_rowid() AS id').id;} replaceLinks(type,id,data); }
@@ -155,5 +223,5 @@ function resetSamples() {
 function overlaps(id) { const target=record('commitments',id);if(!target.duration_minutes)return []; const end=asLocalDate(target.starts_at).getTime()+target.duration_minutes*60000;return rows("SELECT * FROM commitments WHERE id<>? AND status='scheduled' AND duration_minutes IS NOT NULL",[id]).filter(item=>asLocalDate(item.starts_at).getTime()<end && asLocalDate(item.starts_at).getTime()+item.duration_minutes*60000>asLocalDate(target.starts_at).getTime()); }
 function action(type,id,name,data) { const now=localStamp(); const current=record(type,id); if(type==='tasks'&&name==='complete'){if(current.status==='completed')return current;run("UPDATE tasks SET status='completed',completed_at=?,updated_at=? WHERE id=?",[now,now,id]);if(current.recurrence!=='none'){const days={daily:1,weekly:7,monthly:30}[current.recurrence], due=addDays(current.due_at||now,days);if(!current.recurrence_until||due<=current.recurrence_until)run('INSERT INTO tasks (title,description,priority,due_at,recurrence,recurrence_until,source_task_id,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)',[current.title,current.description,current.priority,due,current.recurrence,current.recurrence_until,id,now,now]);}return record(type,id);} if(type==='tasks'&&name==='postpone'){const due=mustText(data.due_at,'New due date');run('UPDATE tasks SET due_at=?,updated_at=? WHERE id=?',[due,now,id]);return record(type,id);} if(type==='commitments'&&['cancel','complete'].includes(name)){run('UPDATE commitments SET status=?,updated_at=? WHERE id=?',[name==='cancel'?'cancelled':'completed',now,id]);return record(type,id);}if(type==='contacts'&&name==='delete'){for(const join of ['task_contacts','commitment_contacts','contact_notes'])if(one(`SELECT 1 AS found FROM ${join} WHERE contact_id=?`,[id]))throw new Error('Contact must be unlinked before deletion');run('DELETE FROM contacts WHERE id=?',[id]);return null;}if(type==='inbox_items'&&name==='dismiss'){run("UPDATE inbox_items SET status='dismissed',updated_at=? WHERE id=?",[now,id]);return record(type,id);}if(type==='inbox_items'&&name==='process'){if(current.status!=='pending')throw new Error('Only pending items may be processed');const kind=choice(data.processed_type,['task','note','reminder'],'processing type');let created;if(kind==='task')created=save('tasks',null,{title:data.title||current.content,description:current.content,priority:data.priority||'medium',due_at:data.due_at||null});else if(kind==='note')created=save('notes',null,{title:data.title||'',content:current.content,kind:'general'});else created=save('reminders',null,{title:data.title||current.content,remind_at:data.remind_at});run("UPDATE inbox_items SET status='processed',processed_type=?,processed_id=?,updated_at=? WHERE id=?",[kind,created.id,now,id]);return record(type,id);}if(type==='reminders'&&['acknowledge','dismiss'].includes(name)){run('UPDATE reminders SET status=?,updated_at=? WHERE id=?',[name==='acknowledge'?'acknowledged':'dismissed',now,id]);return record(type,id);}if(type==='reminders'&&name==='snooze'){run("UPDATE reminders SET remind_at=?,status='snoozed',updated_at=? WHERE id=?",[mustText(data.remind_at,'New reminder time'),now,id]);return record(type,id);}throw new Error('Unsupported action'); }
 
-async function dispatch(op,payload) { await initialize(); if(fatal)throw fatal; const entry=ops.get(op);if(!entry)throw new Error(`Unknown operation: ${op}`);if(!entry.write)return entry.handler(payload);database.run('BEGIN');try{const result=await entry.handler(payload);database.run('COMMIT');await persist();return result;}catch(error){try{database.run('ROLLBACK')}catch{}throw error;} }
+async function dispatch(op,payload) { await initialize(); if(fatal)throw fatal; const entry=ops.get(op);if(!entry)throw new Error(`Unknown operation: ${op}`);if(!entry.write)return entry.handler(payload);if(op==='workspace.import'){const result=await entry.handler(payload);await persist();return result;}database.run('BEGIN');try{const result=await entry.handler(payload);database.run('COMMIT');await persist();return result;}catch(error){try{database.run('ROLLBACK')}catch{}throw error;} }
 self.onmessage=({data:{id,op,payload={}}})=>{queue=queue.then(async()=>{try{const result=await dispatch(op,payload);self.postMessage({id,result},result instanceof ArrayBuffer?[result]:[]);}catch(error){self.postMessage({id,error:{message:error.message,name:error.name}});}});};

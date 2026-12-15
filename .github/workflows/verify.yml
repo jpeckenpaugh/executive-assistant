@@ -1,0 +1,161 @@
+name: Verify
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  lock-drift:
+    name: Lock drift check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHON_BIN: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify requirements.lock matches requirements-dev.txt
+        run: ./scripts/check_lock.sh
+
+  backend:
+    name: Backend pytest (Python 3.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install locked runtime and test dependencies
+        run: python -m pip install --require-hashes -r requirements.lock
+      - name: Run backend tests and guard against empty discovery
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m pytest tests/backend -q --junitxml=backend-test-results.xml | tee backend-pytest.log
+          python - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          root = ET.parse("backend-test-results.xml").getroot()
+          tests = sum(int(s.get("tests", 0)) for s in root.iter("testsuite"))
+          failures = sum(int(s.get("failures", 0)) + int(s.get("errors", 0)) for s in root.iter("testsuite"))
+          skipped = sum(int(s.get("skipped", 0)) for s in root.iter("testsuite"))
+          print(f"CI guard: backend pytest collected {tests} tests, {failures} failures/errors, {skipped} skipped")
+          if tests <= 0:
+              sys.exit("No backend tests were discovered")
+          if failures:
+              sys.exit("Backend tests reported failures or errors")
+          if skipped == tests:
+              sys.exit("All backend tests were skipped")
+          PY
+      - name: Upload backend test log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-pytest-log
+          path: backend-pytest.log
+          retention-days: 7
+
+  node-unit:
+    name: Node unit suites
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run AI and planner suites with empty-discovery guard
+        run: node tests/ci/run_node_suites.mjs
+
+  browser:
+    name: Browser Playwright against packaged _site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install locked browser test toolchain
+        run: npm ci
+      - name: Install Chromium and OS dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Package static browser app
+        run: ./scripts/package_pages.sh _site
+      - name: Run Playwright regression suite
+        run: npx playwright test --config tests/browser/playwright.config.mjs
+        env:
+          CI: 'true'
+          EA_TEST_SITE_DIR: _site
+      - name: Upload Playwright diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-diagnostics
+          path: |
+            test-results
+            playwright-report
+          retention-days: 7
+
+  docker:
+    name: Docker build and persistence smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build container image
+        run: docker build -t executive-assistant:ci .
+      - name: Verify record survives container restart
+        shell: bash
+        run: |
+          set -euo pipefail
+          PORT=8010
+          NAME="ea-ci-$$"
+          VOLUME="ea-ci-data-$$"
+          TITLE="Docker persistence check $$"
+          cleanup() {
+            docker rm -f "$NAME" >/dev/null 2>&1 || true
+            docker volume rm "$VOLUME" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          docker volume create "$VOLUME" >/dev/null
+          start_app() {
+            docker run -d --name "$NAME" --rm \
+              -p "127.0.0.1:${PORT}:8000" \
+              -v "${VOLUME}:/data" \
+              executive-assistant:ci >/dev/null
+            for _ in $(seq 1 30); do
+              if curl -fsS "http://127.0.0.1:${PORT}/" >/dev/null 2>&1; then
+                return 0
+              fi
+              if ! docker ps -q -f "name=^/${NAME}$" | grep -q .; then
+                echo "Container exited before becoming ready" >&2
+                docker logs "$NAME" >&2 || true
+                return 1
+              fi
+              sleep 1
+            done
+            echo "Timed out waiting for the app on 127.0.0.1:${PORT}" >&2
+            docker logs "$NAME" >&2 || true
+            return 1
+          }
+          start_app
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:${PORT}/tasks/new" \
+            --data-urlencode "title=${TITLE}" \
+            --data-urlencode "description=created before restart" \
+            --data-urlencode "priority=high")
+          test "$status" = "303" || { echo "Unexpected create status: $status" >&2; exit 1; }
+          curl -fsS "http://127.0.0.1:${PORT}/tasks" | grep -Fq "$TITLE"
+          docker stop "$NAME" >/dev/null
+          docker rm -f "$NAME" >/dev/null 2>&1 || true
+          start_app
+          curl -fsS "http://127.0.0.1:${PORT}/tasks" | grep -Fq "$TITLE"
+          uid=$(docker exec "$NAME" id -u)
+          test "$uid" = "10001" || { echo "Expected non-root uid 10001, got $uid" >&2; exit 1; }
+          echo "Docker restart persistence check passed for: $TITLE"
