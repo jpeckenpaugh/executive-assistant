@@ -60,7 +60,7 @@ viewport layout.
 
 ## Deployment / packaging note
 
-The Pages workflow (`deploy.yml`) is updated separately in this sprint. It must
+The Pages deployment workflow (`.github/workflows/ci-cd.yml`) must
 copy both `poc-browser/index.html` (welcome page) and
 `poc-browser/workspace/index.html` (workspace app) into `_site/`, along with the
 existing `css/`, `js/`, `vendor/` and `favicon.ico` assets. `idx.js` must not be

@@ -98,11 +98,11 @@ see [poc-browser/README.md](poc-browser/README.md). Try the
 | Browser (Playwright, Chromium) | `npm ci --prefix tests/browser && tests/browser/node_modules/.bin/playwright test --config tests/browser/playwright.config.mjs` | Packaged `_site` artifact served on loopback: first launch/reload, reset, recurrence/overlap, reminders, export/import, AI preview cancel/confirm/double-confirm, provider failure, planner UI, INDEX-blocked welcome page, mobile viewport |
 | Offline evaluation | `node evaluation/run.mjs` (add `--strict` to fail on gaps) | 46-case synthetic set with explicit metrics, persistent/priority-only baseline comparison and unmeasured live-model metrics kept separate |
 
-CI workflows (`.github/workflows/verify.yml`, `ci.yml`) run lock drift, backend
+The single workflow `.github/workflows/ci-cd.yml` runs lock drift, backend
 pytest, Node unit suites, packaged-artifact Playwright tests and a Docker
-persistence smoke test on pull requests and pushes to `main`. `deploy.yml` calls
-the same verification workflow and gates Pages deployment on the same commit;
-Pages write permission is scoped to the deploy job only. Browser tests use
+persistence smoke test on pull requests and pushes to `main`. On pushes to
+`main` and manual dispatches it then packages and deploys Pages only after all
+verification jobs pass; Pages write permission is scoped to the deploy job only. Browser tests use
 deterministic route mocks and never require a provider key, paid inference or
 live external APIs. See [docs/verification.md](docs/verification.md) for the
 regression coverage mapping and local results, and

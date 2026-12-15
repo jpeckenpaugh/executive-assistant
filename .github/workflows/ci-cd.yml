@@ -1,10 +1,17 @@
-name: Verify
+name: CI/CD
 
 on:
-  workflow_call:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lock-drift:
@@ -162,3 +169,39 @@ jobs:
           uid=$(docker exec "$NAME" id -u)
           test "$uid" = "10001" || { echo "Expected non-root uid 10001, got $uid" >&2; exit 1; }
           echo "Docker restart persistence check passed for: $TITLE"
+
+  build:
+    name: Package Pages artifact
+    needs: [lock-drift, backend, node-unit, browser, docker]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Package browser app
+        run: ./scripts/package_pages.sh _site
+
+      # Upload in a separate job from deploy so the artifact is finalized before
+      # deploy-pages lists artifacts (actions/deploy-pages#451).
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/configure-pages@v6
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

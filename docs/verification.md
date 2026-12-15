@@ -6,13 +6,13 @@ still pending until the changes are pushed to GitHub.
 
 ## Workflow structure
 
-| Workflow | Trigger | Permissions | What it does |
-|---|---|---|---|
-| `.github/workflows/verify.yml` | `workflow_call` (reusable) | `contents: read` only | Runs five independent jobs: `lock-drift`, `backend`, `node-unit`, `browser`, `docker`. |
-| `.github/workflows/ci.yml` | `pull_request` and `push` to `main` | `contents: read` | Calls `verify.yml` for the commit. |
-| `.github/workflows/deploy.yml` | `push` to `main` and `workflow_dispatch` | top level `contents: read`; `pages: write` and `id-token: write` scoped to the `deploy` job only | Calls `verify.yml` as job `verify`; job `deploy` has `needs: verify`, so Pages deployment is gated on successful verification of the same commit in the same workflow run (including manual runs). Packages `_site` with `scripts/package_pages.sh` (including `workspace/index.html`) and deploys it. |
+Single workflow file: `.github/workflows/ci-cd.yml`.
 
-### Jobs inside `verify.yml`
+| Trigger | Permissions | What runs |
+|---|---|---|
+| `pull_request` | top-level `contents: read` only | Five independent verification jobs: `lock-drift`, `backend`, `node-unit`, `browser`, `docker`. No deploy jobs run. |
+| `push` to `main` | top-level `contents: read`; `pages: write` and `id-token: write` only on the `deploy` job | All five verification jobs, then `build` (packages `_site` and uploads the Pages artifact) and `deploy` (`needs: build`). Deployment is gated on all verification jobs passing for the same commit. |
+| `workflow_dispatch` | same as push to `main` | Same full verified build-and-deploy path. |
 
 1. **`lock-drift`** — Python 3.12; runs `./scripts/check_lock.sh`.
 2. **`backend`** — Python 3.12; installs `requirements/requirements.lock` with
@@ -40,6 +40,13 @@ still pending until the changes are pushed to GitHub.
    stops/removes the container, starts a new container against the same volume,
    verifies the title is still present, checks the process uid is `10001`, and
    cleans up the container and volume in an `EXIT` trap.
+
+6. **`build`** (push/manual only, after all five checks) — packages `_site`
+   with `scripts/package_pages.sh` and uploads it with `upload-pages-artifact@v5`.
+   Kept in a separate job from deploy so the artifact is finalized before
+   `deploy-pages` lists artifacts.
+7. **`deploy`** (push/manual only, `needs: build`) — `configure-pages@v6` and
+   `deploy-pages@v5`, scoped to `pages: write` and `id-token: write`.
 
 No job uses provider keys, paid inference, or live third-party APIs. CI uses
 test-database paths/temp data only.
